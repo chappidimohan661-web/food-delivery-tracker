@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Food Delivery Tracker - Track delivery orders with a responsive semantic layout."
+    >
+
+    <title>Food Delivery Tracker</title>
+
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#" class="brand" aria-label="Food Delivery Tracker Home">
+                <span class="brand-icon">🍔</span>
+                <span>FoodTrack</span>
+            </a>
+
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#orders">Orders</a>
+                <a href="#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container hero-grid">
+
+                <div class="hero-content">
+                    <p class="eyebrow">SMART DELIVERY TRACKING</p>
+
+                    <h1 id="hero-title">
+                        Track every delivery.
+                        <span>Stay in control.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        A fast and responsive food delivery tracker designed
+                        to manage thousands of orders efficiently.
+                    </p>
+
+                    <a href="#orders" class="primary-button">
+                        View Orders
+                    </a>
+                </div>
+
+                <div class="hero-card" aria-label="Delivery performance summary">
+                    <div class="hero-card-icon">🚴</div>
+
+                    <div>
+                        <strong>25,000</strong>
+                        <span>Orders tracked</span>
+                    </div>
+
+                    <div>
+                        <strong>98.4%</strong>
+                        <span>Delivery success</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="dashboard-section" aria-labelledby="dashboard-title">
+            <div class="container">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">OVERVIEW</p>
+                        <h2 id="dashboard-title">Delivery Dashboard</h2>
+                    </div>
+
+                    <p id="timing" class="timing-text">
+                        Preparing 25,000 records...
+                    </p>
+                </div>
+
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <span class="stat-icon">📦</span>
+                        <div>
+                            <p>Total Orders</p>
+                            <strong id="total-orders">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon">🚴</span>
+                        <div>
+                            <p>Out for Delivery</p>
+                            <strong id="active-orders">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon">✅</span>
+                        <div>
+                            <p>Delivered</p>
+                            <strong id="delivered-orders">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon">⏱️</span>
+                        <div>
+                            <p>Avg. Delivery</p>
+                            <strong id="average-time">0 min</strong>
+                        </div>
+                    </article>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ORDERS -->
+        <section id="orders" class="orders-section" aria-labelledby="orders-title">
+            <div class="container">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">LIVE ORDERS</p>
+                        <h2 id="orders-title">Food Deliveries</h2>
+                    </div>
+
+                    <span id="record-count" class="record-count">
+                        0 records
+                    </span>
+                </div>
+
+
+                <!-- FILTERS -->
+                <div class="filter-panel">
+
+                    <div class="input-group">
+                        <label for="search-input">Search orders</label>
+
+                        <input
+                            id="search-input"
+                            type="search"
+                            maxlength="50"
+                            placeholder="Search customer or food..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+
+                    <div class="input-group">
+                        <label for="status-filter">Delivery status</label>
+
+                        <select id="status-filter">
+                            <option value="All">All Statuses</option>
+                            <option value="Preparing">Preparing</option>
+                            <option value="Out for Delivery">
+                                Out for Delivery
+                            </option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <!-- ERROR MESSAGE -->
+                <div
+                    id="error-message"
+                    class="message error-message"
+                    role="alert"
+                    hidden
+                ></div>
+
+
+                <!-- EMPTY MESSAGE -->
+                <div
+                    id="empty-message"
+                    class="message empty-message"
+                    hidden
+                >
+                    No matching orders found.
+                </div>
+
+
+                <!-- ORDER LIST -->
+                <div
+                    id="order-list"
+                    class="order-grid"
+                    aria-live="polite"
+                ></div>
+
+
+                <!-- PAGINATION -->
+                <nav
+                    class="pagination"
+                    aria-label="Order pagination"
+                >
+                    <button
+                        id="previous-button"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        ← Previous
+                    </button>
+
+                    <span id="page-info">
+                        Page 1
+                    </span>
+
+                    <button
+                        id="next-button"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        Next →
+                    </button>
+                </nav>
+
+            </div>
+        </section>
+
+
+        <!-- ABOUT -->
+        <section id="about" class="about-section" aria-labelledby="about-title">
+            <div class="container about-grid">
+
+                <div>
+                    <p class="eyebrow">BUILT FOR SCALE</p>
+
+                    <h2 id="about-title">
+                        Fast, semantic and responsive.
+                    </h2>
+                </div>
+
+                <p>
+                    FoodTrack uses semantic HTML, CSS Grid, Flexbox and
+                    responsive typography to create a clean delivery
+                    management experience. The application processes
+                    25,000 records while keeping the interface simple
+                    and accessible.
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>
+                © 2026 FoodTrack. Built with semantic HTML, CSS and JavaScript.
+            </p>
+
+            <p id="footer-timing">
+                Performance tracking enabled
+            </p>
+        </div>
+    </footer>
+
+
+    <script type="module" src="/src/main.js"></script>
+
+</body>
+</html>
