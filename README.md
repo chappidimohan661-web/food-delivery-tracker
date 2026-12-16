@@ -185,3 +185,87 @@ Current status:
 Build: Passed
 Tests: Passed
 Records: 25,000
+## Day 17 Task 2 – Interactivity with Vanilla JS
+
+### Objective
+
+Built an interactive dynamic dashboard component for the Food Delivery Tracker using zero external UI libraries and vanilla JavaScript.
+
+### Task 2 Features
+
+- Real-time search filtering
+- Real-time delivery status filtering
+- Dynamic dashboard statistics
+- Total orders count
+- Active orders count
+- Delivered orders count
+- Average delivery time
+- Combined search + status filtering
+- Pagination after filtering
+- Filter and render performance timing
+- 25,000 record dataset
+- Empty result handling
+- Input validation
+- Safe HTML rendering
+- Error handling
+- Responsive dashboard interface
+
+### Performance
+
+The application handles 25,000 delivery records.
+
+Filtering and rendering performance is measured using:
+
+`performance.now()`
+
+The dashboard displays the latest filter and render timing dynamically.
+
+### Security
+
+- Search input is limited to 50 characters.
+- User-controlled values are escaped before being inserted into the DOM.
+- No external UI libraries are used.
+- Environment files are excluded through `.gitignore`.
+- Invalid record counts are rejected.
+
+### Edge Case Testing
+
+The test suite covers:
+
+- Empty dataset
+- Empty search
+- Unknown search
+- Very long search input
+- Search filtering
+- Status filtering
+- Combined filtering
+- Unique record IDs
+- Valid statuses
+- Valid delivery times
+- 25,000-record filtering performance
+
+### Testing
+
+```bash
+npm test
+Design Notes
+The dashboard uses browser-native JavaScript APIs and keeps filtering logic separate from rendering logic. This makes the application easier to maintain while keeping the implementation lightweight.
+
+The dashboard updates immediately whenever the search input or status filter changes.
+Trade-offs
+- Client-side filtering keeps the application simple and responsive for the 25,000-record requirement.
+- Pagination prevents all records from being rendered simultaneously.
+- Zero-library implementation reduces dependencies and bundle complexity.
+- A backend database would be more suitable for much larger production datasets.
+Task 2 Status
+Completed
+- Vanilla JavaScript interactivity
+- Dynamic dashboard
+- Real-time filtering
+- 25,000 records
+- Performance timing
+- Validation
+- Security checks
+- Edge-case tests
+- Production build
+- GitHub Actions compatibility

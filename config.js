@@ -1,7 +1,11 @@
 export const CONFIG = {
     RECORD_COUNT: 25000,
+
     PAGE_SIZE: 20,
+
     MAX_SEARCH_LENGTH: 50,
+
+    FILTER_DEBOUNCE_MS: 0,
 
     STATUSES: [
         "Preparing",

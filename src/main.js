@@ -1,63 +1,12 @@
 import { CONFIG } from "../config.js";
 
 const state = {
-    allRecords: [],
+    records: [],
     filteredRecords: [],
-    currentPage: 1
+    currentPage: 1,
+    search: "",
+    status: CONFIG.DEFAULT_STATUS
 };
-
-
-// =====================================================
-// DATA GENERATION
-// =====================================================
-
-const customers = [
-    "Rahul",
-    "Priya",
-    "Arjun",
-    "Sneha",
-    "Kiran",
-    "Ananya",
-    "Vijay",
-    "Divya",
-    "Rohit",
-    "Keerthi"
-];
-
-const foods = [
-    "Chicken Biryani",
-    "Paneer Pizza",
-    "Veg Burger",
-    "Masala Dosa",
-    "Chicken Noodles",
-    "Paneer Butter Masala",
-    "Veg Fried Rice",
-    "Chicken Wrap",
-    "Mushroom Biryani",
-    "Cheese Sandwich"
-];
-
-
-function generateRecords(count) {
-    const records = [];
-
-    for (let i = 1; i <= count; i++) {
-        const status =
-            CONFIG.STATUSES[(i - 1) % CONFIG.STATUSES.length];
-
-        records.push({
-            id: i,
-            customer: customers[(i - 1) % customers.length],
-            food: foods[(i - 1) % foods.length],
-            status,
-            amount: 120 + ((i * 37) % 680),
-            deliveryTime: 20 + ((i * 7) % 41)
-        });
-    }
-
-    return records;
-}
-
 
 // =====================================================
 // DOM ELEMENTS
@@ -87,14 +36,43 @@ const elements = {
 
 
 // =====================================================
-// INPUT VALIDATION
+// DATA GENERATION
 // =====================================================
 
-function getSafeSearchValue(value) {
-    return String(value)
-        .slice(0, CONFIG.MAX_SEARCH_LENGTH)
-        .trim()
-        .toLowerCase();
+function generateRecords(count) {
+    if (!Number.isInteger(count) || count < 0) {
+        throw new Error("Invalid record count.");
+    }
+
+    const statuses = CONFIG.STATUSES;
+
+    const foods = [
+        "Chicken Biryani",
+        "Veg Biryani",
+        "Pizza",
+        "Burger",
+        "Fried Rice",
+        "Noodles",
+        "Dosa",
+        "Meals"
+    ];
+
+    const records = [];
+
+    for (let index = 1; index <= count; index++) {
+        const status = statuses[index % statuses.length];
+
+        records.push({
+            id: index,
+            customer: `Customer ${index}`,
+            food: foods[index % foods.length],
+            status,
+            amount: Number((150 + ((index * 37) % 850)).toFixed(2)),
+            deliveryTime: 20 + (index % 41)
+        });
+    }
+
+    return records;
 }
 
 
@@ -113,126 +91,137 @@ function escapeHTML(value) {
 
 
 // =====================================================
+// INPUT VALIDATION
+// =====================================================
+
+function getSafeSearchValue(value) {
+    return String(value ?? "")
+        .trim()
+        .slice(0, CONFIG.MAX_SEARCH_LENGTH);
+}
+
+
+// =====================================================
 // FILTERING
 // =====================================================
 
-function filterRecords() {
-    const searchValue = getSafeSearchValue(
-        elements.searchInput.value
-    );
+function filterRecords(records, searchValue, statusValue) {
+    const search = getSafeSearchValue(searchValue).toLowerCase();
 
-    const selectedStatus = elements.statusFilter.value;
-
-    state.filteredRecords = state.allRecords.filter((record) => {
-
+    return records.filter((record) => {
         const matchesSearch =
-            record.customer.toLowerCase().includes(searchValue) ||
-            record.food.toLowerCase().includes(searchValue) ||
-            String(record.id).includes(searchValue);
+            search === "" ||
+            record.customer.toLowerCase().includes(search) ||
+            record.food.toLowerCase().includes(search) ||
+            String(record.id).includes(search);
 
         const matchesStatus =
-            selectedStatus === "All" ||
-            record.status === selectedStatus;
+            statusValue === CONFIG.DEFAULT_STATUS ||
+            record.status === statusValue;
 
         return matchesSearch && matchesStatus;
     });
-
-    state.currentPage = 1;
-
-    renderOrders();
 }
 
 
 // =====================================================
-// STATUS CLASS
+// DASHBOARD UPDATE
 // =====================================================
 
-function getStatusClass(status) {
-    if (status === "Delivered") {
-        return "delivered";
-    }
+function updateDashboard(records) {
+    const total = records.length;
 
-    if (status === "Out for Delivery") {
-        return "out";
-    }
+    const active = records.filter(
+        (record) =>
+            record.status === "Preparing" ||
+            record.status === "Out for Delivery"
+    ).length;
 
-    if (status === "Cancelled") {
-        return "cancelled";
-    }
+    const delivered = records.filter(
+        (record) => record.status === "Delivered"
+    ).length;
 
-    return "";
+    const average =
+        total === 0
+            ? 0
+            : Math.round(
+                  records.reduce(
+                      (sum, record) => sum + record.deliveryTime,
+                      0
+                  ) / total
+              );
+
+    elements.totalOrders.textContent = total.toLocaleString();
+    elements.activeOrders.textContent = active.toLocaleString();
+    elements.deliveredOrders.textContent = delivered.toLocaleString();
+    elements.averageTime.textContent = `${average} min`;
+
+    elements.recordCount.textContent =
+        `${records.length.toLocaleString()} records`;
 }
 
 
 // =====================================================
-// RENDER ORDERS
+// ORDER CARD
 // =====================================================
 
-function renderOrders() {
+function createOrderCard(record) {
+    return `
+        <article class="order-card">
+            <div class="order-main">
+                <span class="order-id">
+                    #${escapeHTML(record.id)}
+                </span>
+
+                <h3>
+                    ${escapeHTML(record.food)}
+                </h3>
+
+                <p>
+                    ${escapeHTML(record.customer)}
+                </p>
+            </div>
+
+            <div class="order-details">
+                <span class="status">
+                    ${escapeHTML(record.status)}
+                </span>
+
+                <strong>
+                    ₹${escapeHTML(record.amount.toFixed(2))}
+                </strong>
+
+                <span>
+                    ${escapeHTML(record.deliveryTime)} min
+                </span>
+            </div>
+        </article>
+    `;
+}
+
+
+// =====================================================
+// PAGINATION
+// =====================================================
+
+function getPageRecords(records) {
+    const start =
+        (state.currentPage - 1) * CONFIG.PAGE_SIZE;
+
+    const end = start + CONFIG.PAGE_SIZE;
+
+    return records.slice(start, end);
+}
+
+function updatePagination(totalRecords) {
     const totalPages = Math.max(
         1,
-        Math.ceil(
-            state.filteredRecords.length /
-            CONFIG.PAGE_SIZE
-        )
+        Math.ceil(totalRecords / CONFIG.PAGE_SIZE)
     );
 
     if (state.currentPage > totalPages) {
         state.currentPage = totalPages;
     }
-
-    const start =
-        (state.currentPage - 1) *
-        CONFIG.PAGE_SIZE;
-
-    const pageRecords =
-        state.filteredRecords.slice(
-            start,
-            start + CONFIG.PAGE_SIZE
-        );
-
-    elements.orderList.innerHTML = "";
-
-    if (pageRecords.length === 0) {
-        elements.emptyMessage.hidden = false;
-    } else {
-        elements.emptyMessage.hidden = true;
-
-        pageRecords.forEach((record) => {
-            const article = document.createElement("article");
-
-            article.className = "order-card";
-
-            article.innerHTML = `
-                <div class="order-top">
-                    <div>
-                        <span class="order-id">
-                            Order #${escapeHTML(record.id)}
-                        </span>
-
-                        <h3>
-                            ${escapeHTML(record.customer)}
-                        </h3>
-                    </div>
-
-                    <span class="status-badge ${getStatusClass(record.status)}">
-                        ${escapeHTML(record.status)}
-                    </span>
-                </div>
-
-                <div class="order-details">
-                    <span>🍽️ ${escapeHTML(record.food)}</span>
-                    <span>💰 ₹${escapeHTML(record.amount)}</span>
-                    <span>🕒 ${escapeHTML(record.deliveryTime)} minutes</span>
-                </div>
-            `;
-
-            elements.orderList.appendChild(article);
-        });
-    }
-
-    elements.recordCount.textContent =
-        `${state.filteredRecords.length.toLocaleString()} records`;
 
     elements.pageInfo.textContent =
         `Page ${state.currentPage} of ${totalPages}`;
@@ -246,97 +235,56 @@ function renderOrders() {
 
 
 // =====================================================
-// DASHBOARD
+// RENDER
 // =====================================================
 
-function updateDashboard() {
-    const total = state.allRecords.length;
+function renderOrders() {
+    const pageRecords = getPageRecords(state.filteredRecords);
 
-    const active =
-        state.allRecords.filter(
-            (record) => record.status === "Out for Delivery"
-        ).length;
+    elements.orderList.innerHTML = pageRecords
+        .map(createOrderCard)
+        .join("");
 
-    const delivered =
-        state.allRecords.filter(
-            (record) => record.status === "Delivered"
-        ).length;
+    const hasResults = state.filteredRecords.length > 0;
 
-    const totalDeliveryTime =
-        state.allRecords.reduce(
-            (sum, record) => sum + record.deliveryTime,
-            0
-        );
+    elements.emptyMessage.hidden = hasResults;
+    elements.orderList.hidden = !hasResults;
 
-    const average =
-        total > 0
-            ? Math.round(totalDeliveryTime / total)
-            : 0;
-
-    elements.totalOrders.textContent =
-        total.toLocaleString();
-
-    elements.activeOrders.textContent =
-        active.toLocaleString();
-
-    elements.deliveredOrders.textContent =
-        delivered.toLocaleString();
-
-    elements.averageTime.textContent =
-        `${average} min`;
+    updatePagination(state.filteredRecords.length);
 }
 
 
 // =====================================================
-// ERROR HANDLING
+// REAL-TIME DASHBOARD UPDATE
 // =====================================================
 
-function showError(message) {
-    elements.errorMessage.textContent = message;
-    elements.errorMessage.hidden = false;
-}
-
-function hideError() {
-    elements.errorMessage.hidden = true;
-}
-
-
-// =====================================================
-// INITIALIZE
-// =====================================================
-
-function initializeApp() {
+function applyFilters() {
     const startTime = performance.now();
 
-    try {
-        state.allRecords =
-            generateRecords(CONFIG.RECORD_COUNT);
+    state.search = getSafeSearchValue(
+        elements.searchInput.value
+    );
 
-        state.filteredRecords =
-            [...state.allRecords];
+    state.status = elements.statusFilter.value;
+    state.currentPage = 1;
 
-        updateDashboard();
-        renderOrders();
+    state.filteredRecords = filterRecords(
+        state.records,
+        state.search,
+        state.status
+    );
 
-        const endTime = performance.now();
-        const elapsed =
-            (endTime - startTime).toFixed(2);
+    updateDashboard(state.filteredRecords);
+    renderOrders();
 
-        elements.timing.textContent =
-            `Loaded 25,000 records in ${elapsed} ms`;
+    const endTime = performance.now();
+    const duration = (endTime - startTime).toFixed(2);
 
-        elements.footerTiming.textContent =
-            `25,000 records processed in ${elapsed} ms`;
+    elements.timing.textContent =
+        `Filter + render: ${duration} ms`;
 
-        hideError();
-
-    } catch (error) {
-        console.error(error);
-
-        showError(
-            "Unable to load delivery records. Please refresh the page."
-        );
-    }
+    elements.footerTiming.textContent =
+        `25,000 records • Last update: ${duration} ms`;
 }
 
 
@@ -346,12 +294,12 @@ function initializeApp() {
 
 elements.searchInput.addEventListener(
     "input",
-    filterRecords
+    applyFilters
 );
 
 elements.statusFilter.addEventListener(
     "change",
-    filterRecords
+    applyFilters
 );
 
 elements.previousButton.addEventListener(
@@ -368,8 +316,7 @@ elements.nextButton.addEventListener(
     "click",
     () => {
         const totalPages = Math.ceil(
-            state.filteredRecords.length /
-            CONFIG.PAGE_SIZE
+            state.filteredRecords.length / CONFIG.PAGE_SIZE
         );
 
         if (state.currentPage < totalPages) {
@@ -381,7 +328,41 @@ elements.nextButton.addEventListener(
 
 
 // =====================================================
-// START APPLICATION
+// INITIALIZATION
 // =====================================================
+
+function initializeApp() {
+    try {
+        const startTime = performance.now();
+
+        state.records = generateRecords(
+            CONFIG.RECORD_COUNT
+        );
+
+        state.filteredRecords = [...state.records];
+
+        updateDashboard(state.filteredRecords);
+        renderOrders();
+
+        const endTime = performance.now();
+        const duration = (endTime - startTime).toFixed(2);
+
+        elements.timing.textContent =
+            `Loaded 25,000 records in ${duration} ms`;
+
+        elements.footerTiming.textContent =
+            `25,000 records • Loaded in ${duration} ms`;
+
+    } catch (error) {
+        console.error(error);
+
+        elements.errorMessage.hidden = false;
+        elements.errorMessage.textContent =
+            "Unable to load delivery records. Please try again.";
+
+        elements.orderList.hidden = true;
+        elements.emptyMessage.hidden = true;
+    }
+}
 
 initializeApp();
