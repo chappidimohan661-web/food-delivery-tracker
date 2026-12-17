@@ -10,6 +10,8 @@ export const CONFIG = {
 
     API_TIMEOUT_MS: 10000,
 
+    TOAST_DURATION_MS: 3000,
+
     STATUSES: [
         "Preparing",
         "Out for Delivery",

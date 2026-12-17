@@ -12,7 +12,8 @@ const state = {
     filteredRecords: [],
     currentPage: 1,
     search: "",
-    status: CONFIG.DEFAULT_STATUS
+    status: CONFIG.DEFAULT_STATUS,
+    toastTimer: null
 };
 
 // =====================================================
@@ -57,6 +58,75 @@ function escapeHTML(value) {
 
 
 // =====================================================
+// TOAST
+// =====================================================
+
+function showToast(
+    title,
+    message
+) {
+    const existingToast =
+        document.querySelector(".toast");
+
+    if (existingToast) {
+        existingToast.remove();
+    }
+
+    const toast =
+        document.createElement("div");
+
+    toast.className = "toast";
+
+    toast.setAttribute(
+        "role",
+        "status"
+    );
+
+    toast.setAttribute(
+        "aria-live",
+        "polite"
+    );
+
+    toast.innerHTML = `
+        <span class="toast-icon">
+            ✓
+        </span>
+
+        <div class="toast-content">
+
+            <div class="toast-title">
+                ${escapeHTML(title)}
+            </div>
+
+            <div class="toast-message">
+                ${escapeHTML(message)}
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    clearTimeout(
+        state.toastTimer
+    );
+
+    state.toastTimer =
+        setTimeout(() => {
+
+            toast.classList.add(
+                "toast-hide"
+            );
+
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+
+        }, CONFIG.TOAST_DURATION_MS);
+}
+
+
+// =====================================================
 // DASHBOARD
 // =====================================================
 
@@ -70,7 +140,8 @@ function updateDashboard(records) {
     ).length;
 
     const delivered = records.filter(
-        (record) => record.status === "Delivered"
+        (record) =>
+            record.status === "Delivered"
     ).length;
 
     const average =
@@ -153,7 +224,9 @@ function createOrderCard(record) {
                 </strong>
 
                 <span>
-                    ${escapeHTML(record.deliveryTime)} min
+                    ${escapeHTML(
+                        record.deliveryTime
+                    )} min
                 </span>
 
             </div>
@@ -175,19 +248,28 @@ function getPageRecords(records) {
     const end =
         start + CONFIG.PAGE_SIZE;
 
-    return records.slice(start, end);
+    return records.slice(
+        start,
+        end
+    );
 }
 
 function updatePagination(totalRecords) {
-    const totalPages = Math.max(
-        1,
-        Math.ceil(
-            totalRecords / CONFIG.PAGE_SIZE
-        )
-    );
+    const totalPages =
+        Math.max(
+            1,
+            Math.ceil(
+                totalRecords /
+                CONFIG.PAGE_SIZE
+            )
+        );
 
-    if (state.currentPage > totalPages) {
-        state.currentPage = totalPages;
+    if (
+        state.currentPage >
+        totalPages
+    ) {
+        state.currentPage =
+            totalPages;
     }
 
     elements.pageInfo.textContent =
@@ -207,7 +289,9 @@ function updatePagination(totalRecords) {
 
 function renderOrders() {
     const pageRecords =
-        getPageRecords(state.filteredRecords);
+        getPageRecords(
+            state.filteredRecords
+        );
 
     elements.orderList.innerHTML =
         pageRecords
@@ -233,7 +317,9 @@ function renderOrders() {
 // FILTER
 // =====================================================
 
-function applyFilters() {
+function applyFilters(
+    showNotification = true
+) {
     const startTime =
         performance.now();
 
@@ -271,6 +357,14 @@ function applyFilters() {
 
     elements.footerTiming.textContent =
         `30,000 records • Last update: ${duration} ms`;
+
+    if (showNotification) {
+
+        showToast(
+            "Filters updated",
+            `${state.filteredRecords.length.toLocaleString()} orders found`
+        );
+    }
 }
 
 
@@ -294,8 +388,12 @@ function showLoading() {
     `;
 
     elements.orderList.hidden = false;
-    elements.emptyMessage.hidden = true;
-    elements.errorMessage.hidden = true;
+
+    elements.emptyMessage.hidden =
+        true;
+
+    elements.errorMessage.hidden =
+        true;
 }
 
 
@@ -306,13 +404,22 @@ function showLoading() {
 function showError(error) {
     console.error(error);
 
-    elements.errorMessage.hidden = false;
+    elements.errorMessage.hidden =
+        false;
 
     elements.errorMessage.textContent =
         "Unable to load delivery data from the API. Please try again.";
 
-    elements.orderList.hidden = true;
-    elements.emptyMessage.hidden = true;
+    elements.orderList.hidden =
+        true;
+
+    elements.emptyMessage.hidden =
+        true;
+
+    showToast(
+        "Loading failed",
+        "Unable to fetch delivery data"
+    );
 }
 
 
@@ -321,6 +428,7 @@ function showError(error) {
 // =====================================================
 
 async function initializeApp() {
+
     try {
 
         showLoading();
@@ -379,6 +487,11 @@ async function initializeApp() {
         elements.footerTiming.textContent =
             `30,000 records • Loaded in ${totalDuration} ms`;
 
+        showToast(
+            "Delivery data loaded",
+            `30,000 records loaded in ${totalDuration} ms`
+        );
+
     } catch (error) {
 
         showError(error);
@@ -393,23 +506,30 @@ async function initializeApp() {
 
 elements.searchInput.addEventListener(
     "input",
-    applyFilters
+    () => applyFilters(false)
 );
 
 elements.statusFilter.addEventListener(
     "change",
-    applyFilters
+    () => applyFilters(true)
 );
 
 elements.previousButton.addEventListener(
     "click",
     () => {
 
-        if (state.currentPage > 1) {
+        if (
+            state.currentPage > 1
+        ) {
 
             state.currentPage--;
 
             renderOrders();
+
+            showToast(
+                "Page changed",
+                `Page ${state.currentPage}`
+            );
         }
     }
 );
@@ -425,12 +545,18 @@ elements.nextButton.addEventListener(
             );
 
         if (
-            state.currentPage < totalPages
+            state.currentPage <
+            totalPages
         ) {
 
             state.currentPage++;
 
             renderOrders();
+
+            showToast(
+                "Page changed",
+                `Page ${state.currentPage}`
+            );
         }
     }
 );
