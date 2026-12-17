@@ -1,187 +1,130 @@
 # Food Delivery Tracker
 
-A responsive Food Delivery Tracker built using semantic HTML, CSS Flexbox, CSS Grid, and JavaScript.
+## Day 18 - Task 1
+### Asynchronous Fetch Operations
 
-## Day 17 Task 1
-
-**Skill:** Semantic Layouts & Styling  
-**Level:** 17  
-**Records:** 25,000
+Food Delivery Tracker is a vanilla JavaScript dashboard that consumes the public Rick and Morty API and converts the API data into a food delivery tracking dataset.
 
 ## Features
 
-- Responsive food delivery tracking dashboard
-- Semantic HTML5 layout
-- CSS Flexbox for navigation and filter controls
-- CSS Grid for dashboard statistics and order cards
-- Responsive typography using `clamp()`
-- Search orders by customer, food, or order ID
-- Filter orders by delivery status
+- Asynchronous API fetching using `fetch`
+- Rick and Morty public API integration
+- Multiple API page requests
+- 30,000 record stress dataset
+- Real-time search filtering
+- Delivery status filtering
 - Pagination
-- Dashboard statistics
-- 25,000 generated delivery records
-- Performance timing using `performance.now()`
-- Input length validation
-- Safe DOM rendering
-- Error handling
+- Delivery statistics dashboard
+- API loading and error handling
 - Empty-state handling
-- Keyboard focus styles
-- Mobile responsive layout
+- Search input validation
+- HTML escaping for safe rendering
+- API timeout protection
+- Performance timing
+- Responsive design
+- Automated tests with Vitest
+- Production build with Vite
+- GitHub Actions CI on every push
+
+## Technology Stack
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Vite
+- Vitest
+- Rick and Morty API
+- GitHub Actions
+- Git & GitHub
+
+## API
+
+External API:
+
+Rick and Morty API
+
+The application fetches character records asynchronously and transforms them into delivery records.
+
+The original API dataset is expanded into a synthetic stress dataset of exactly **30,000 records** for performance testing.
 
 ## Performance
 
-The application generates and processes:
+The application measures:
 
-**25,000 delivery records**
+- API fetch time
+- Dataset processing time
+- Total loading time
+- Filter and render time
 
-The application measures record generation time using:
+The dashboard displays the measured timing directly in the UI.
 
-```javascript
-performance.now()
-Semantic HTML
-The project uses semantic elements including:
-- header
-- nav
-- main
-- section
-- article
-- footer
-This improves structure, accessibility, and maintainability.
-CSS Layout
-Flexbox
-Used for:
-- Header navigation
-- Filter controls
-- Statistics cards
-- Pagination
-- Footer layout
-CSS Grid
-Used for:
-- Hero layout
-- Dashboard statistics
-- Order cards
-- About section
-Responsive Design
-The layout adapts to:
-- Desktop
-- Tablet
-- Mobile
-Input Validation
-Search input is limited to:
-50 characters
+## Security
 
-Search values are trimmed and converted to lowercase before filtering.
-Security
-User-generated search values are safely handled.
+- Search input is limited to 50 characters.
+- API values are escaped before HTML rendering.
+- API requests use a timeout.
+- Invalid API responses are handled safely.
+- No sensitive credentials are stored in frontend code.
+- External API data is treated as untrusted input.
 
-Rendered values are escaped using an escapeHTML() utility before being inserted into the DOM.
-Error Handling
-The application includes:
-- Data generation error handling
-- Empty search result handling
-- Disabled pagination controls
-- Invalid/empty dataset handling
-Edge Cases Tested
-The test suite checks:
-- 25,000 record generation
-- Required record fields
-- Unique record IDs
-- Positive order amounts
-- Valid delivery times
-- Valid delivery statuses
-- Empty dataset
-- Large dataset generation
-Testing
+## Error Handling
+
+The application handles:
+
+- API request failures
+- Invalid API responses
+- Empty datasets
+- Empty search results
+- API timeout
+- Invalid dataset input
+
+## Testing
+
 Run tests:
+
+```bash
 npm test
-
-Run tests in watch mode:
-npm run test:watch
-
 Run production build and tests:
 npm run check
 
-Development
+Production Run
 Install dependencies:
 npm install
 
-Start development server:
+Run development server:
 npm run dev
 
-Build for production:
+Create production build:
 npm run build
 
-Preview production build:
-npm run preview
-
-Project Structure
-food-delivery-tracker/
-│
-├── index.html
-├── config.js
-├── package.json
-├── README.md
-│
-├── src/
-│   ├── main.js
-│   └── style.css
-│
-├── tests/
-│   └── tracker.test.js
-│
-└── public/
-
-Design Notes
-The design focuses on:
-- Clear visual hierarchy
-- Responsive spacing
-- Readable typography
-- Consistent cards
-- Accessible focus indicators
-- Mobile-first usability
-- Simple navigation
-- Clean semantic structure
+Test Coverage
+The test suite verifies:
+- API data normalization
+- Multiple API page fetching
+- API error handling
+- 30,000 record generation
+- Unique record IDs
+- Required record fields
+- Search filtering
+- Status filtering
+- Empty search behavior
+- Unknown search behavior
+- Input length validation
+- Empty dataset handling
+- 30,000-record filtering performance
 Trade-offs
-Generated Data
-The application uses generated records instead of a backend database.
-
-Advantage:
-It allows performance testing with 25,000 records without requiring a server.
-
-Trade-off:
-The data is not persistent between page reloads.
+Rick and Morty API
+A public API was selected because it provides realistic asynchronous network data without requiring API keys.
+Synthetic 30,000 Records
+The API contains fewer records than the required stress-test size, so the application repeats normalized API records to create exactly 30,000 records.
 Client-side Filtering
-Filtering and pagination are performed in the browser.
-
-Advantage:
-Fast interaction for the current dataset.
-
-Trade-off:
-For much larger datasets, server-side filtering and pagination would be more scalable.
-Vanilla JavaScript
-The project does not use a frontend framework.
-
-Advantage:
-Low dependency overhead and simple architecture.
-
-Trade-off:
-More manual DOM management is required compared with frameworks.
-Production Readiness
-The project includes:
-- Production build
-- Automated tests
-- Input validation
-- Error handling
-- Security-conscious DOM rendering
-- Responsive design
-- Performance measurement
-- Configuration outside the main application logic
-Quality Check
-The following command runs both the production build and test suite:
+Filtering is performed in the browser to demonstrate real-time Vanilla JavaScript interaction and performance.
+Pagination
+Only a small number of records are rendered at a time to reduce unnecessary DOM work.
+CI
+GitHub Actions automatically runs:
 npm run check
 
-Current status:
-
-Build: Passed
-Tests: Passed
-Records: 25,000
+on pushes and pull requests to the main branch.
+Project Goal
+The goal of Day 18 is to demonstrate asynchronous JavaScript, external API consumption, large dataset processing, error handling, security, testing, and performance measurement using a production-style frontend workflow.

@@ -1,101 +1,438 @@
-import { describe, expect, test } from "vitest";
+import {
+    describe,
+    expect,
+    test,
+    vi,
+    afterEach
+} from "vitest";
 
-const RECORD_COUNT = 25000;
+import {
+    fetchAllCharacters,
+    normalizeCharacter,
+    createStressDataset,
+    filterRecords,
+    getSafeSearchValue
+} from "../src/api.js";
 
-function generateRecords(count) {
-    const statuses = [
-        "Preparing",
-        "Out for Delivery",
-        "Delivered",
-        "Cancelled"
-    ];
 
-    return Array.from({ length: count }, (_, index) => ({
-        id: index + 1,
-        customer: `Customer ${index + 1}`,
-        food: `Food ${index + 1}`,
-        status: statuses[index % statuses.length],
-        amount: 120 + ((index * 37) % 680),
-        deliveryTime: 20 + ((index * 7) % 41)
-    }));
-}
+// =====================================================
+// TEST DATA
+// =====================================================
 
-describe("Food Delivery Tracker", () => {
+const sampleCharacter = {
+    id: 1,
+    name: "Rick Sanchez",
+    status: "Alive",
+    species: "Human",
+    image: "https://rickandmortyapi.com/api/character/avatar/1.jpeg"
+};
 
-    test("should handle 25,000 records", () => {
-        const records = generateRecords(RECORD_COUNT);
 
-        expect(records).toHaveLength(25000);
-    });
+// =====================================================
+// TESTS
+// =====================================================
 
-    test("every record should have required fields", () => {
-        const records = generateRecords(100);
+describe(
+    "Food Delivery Tracker - Day 18 Task 1",
+    () => {
 
-        records.forEach((record) => {
-            expect(record).toHaveProperty("id");
-            expect(record).toHaveProperty("customer");
-            expect(record).toHaveProperty("food");
-            expect(record).toHaveProperty("status");
-            expect(record).toHaveProperty("amount");
-            expect(record).toHaveProperty("deliveryTime");
+        afterEach(() => {
+            vi.restoreAllMocks();
         });
-    });
 
-    test("record IDs should be unique", () => {
-        const records = generateRecords(1000);
 
-        const ids = records.map((record) => record.id);
-        const uniqueIds = new Set(ids);
+        test(
+            "normalizes API character correctly",
+            () => {
 
-        expect(uniqueIds.size).toBe(records.length);
-    });
+                const record =
+                    normalizeCharacter(
+                        sampleCharacter,
+                        0
+                    );
 
-    test("amount should be positive", () => {
-        const records = generateRecords(100);
+                expect(record.id).toBe(1);
 
-        records.forEach((record) => {
-            expect(record.amount).toBeGreaterThan(0);
-        });
-    });
+                expect(
+                    record.customer
+                ).toBe("Rick Sanchez");
 
-    test("delivery time should be within expected range", () => {
-        const records = generateRecords(100);
+                expect(
+                    record.food
+                ).toBe(
+                    "Order from Rick Sanchez"
+                );
 
-        records.forEach((record) => {
-            expect(record.deliveryTime).toBeGreaterThanOrEqual(20);
-            expect(record.deliveryTime).toBeLessThanOrEqual(60);
-        });
-    });
+                expect(
+                    record.status
+                ).toBe(
+                    "Out for Delivery"
+                );
 
-    test("status should be valid", () => {
-        const validStatuses = [
-            "Preparing",
-            "Out for Delivery",
-            "Delivered",
-            "Cancelled"
-        ];
+                expect(
+                    record.species
+                ).toBe("Human");
 
-        const records = generateRecords(100);
+                expect(
+                    record.image
+                ).toContain(
+                    "rickandmortyapi.com"
+                );
+            }
+        );
 
-        records.forEach((record) => {
-            expect(validStatuses).toContain(record.status);
-        });
-    });
 
-    test("empty dataset should be supported", () => {
-        const records = generateRecords(0);
+        test(
+            "creates exactly 30,000 records",
+            () => {
 
-        expect(records).toEqual([]);
-    });
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        30000
+                    );
 
-    test("large dataset generation should complete", () => {
-        const start = performance.now();
+                expect(
+                    records
+                ).toHaveLength(30000);
+            }
+        );
 
-        const records = generateRecords(25000);
 
-        const end = performance.now();
+        test(
+            "generated record IDs are unique",
+            () => {
 
-        expect(records).toHaveLength(25000);
-        expect(end).toBeGreaterThanOrEqual(start);
-    });
-});
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        30000
+                    );
+
+                const ids =
+                    records.map(
+                        (record) => record.id
+                    );
+
+                const uniqueIds =
+                    new Set(ids);
+
+                expect(
+                    uniqueIds.size
+                ).toBe(30000);
+            }
+        );
+
+
+        test(
+            "generated records contain required fields",
+            () => {
+
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        100
+                    );
+
+                for (const record of records) {
+
+                    expect(
+                        record
+                    ).toHaveProperty("id");
+
+                    expect(
+                        record
+                    ).toHaveProperty("customer");
+
+                    expect(
+                        record
+                    ).toHaveProperty("food");
+
+                    expect(
+                        record
+                    ).toHaveProperty("status");
+
+                    expect(
+                        record
+                    ).toHaveProperty("species");
+
+                    expect(
+                        record
+                    ).toHaveProperty("image");
+
+                    expect(
+                        record
+                    ).toHaveProperty("amount");
+
+                    expect(
+                        record
+                    ).toHaveProperty(
+                        "deliveryTime"
+                    );
+                }
+            }
+        );
+
+
+        test(
+            "fetches multiple API pages",
+            async () => {
+
+                const mockFetch =
+                    vi.fn()
+                        .mockResolvedValueOnce({
+                            ok: true,
+
+                            json: async () => ({
+                                info: {
+                                    pages: 2
+                                },
+
+                                results: [
+                                    sampleCharacter
+                                ]
+                            })
+                        })
+                        .mockResolvedValueOnce({
+                            ok: true,
+
+                            json: async () => ({
+                                info: {
+                                    pages: 2
+                                },
+
+                                results: [
+                                    {
+                                        ...sampleCharacter,
+                                        id: 2,
+                                        name: "Morty Smith"
+                                    }
+                                ]
+                            })
+                        });
+
+                const characters =
+                    await fetchAllCharacters(
+                        mockFetch
+                    );
+
+                expect(
+                    mockFetch
+                ).toHaveBeenCalledTimes(2);
+
+                expect(
+                    characters
+                ).toHaveLength(2);
+            }
+        );
+
+
+        test(
+            "API error is handled",
+            async () => {
+
+                const mockFetch =
+                    vi.fn()
+                        .mockResolvedValue({
+                            ok: false,
+                            status: 500
+                        });
+
+                await expect(
+                    fetchAllCharacters(
+                        mockFetch
+                    )
+                ).rejects.toThrow(
+                    "API request failed"
+                );
+            }
+        );
+
+
+        test(
+            "search filter works",
+            () => {
+
+                const records =
+                    createStressDataset(
+                        [
+                            sampleCharacter,
+                            {
+                                ...sampleCharacter,
+                                id: 2,
+                                name: "Morty Smith"
+                            }
+                        ],
+                        100
+                    );
+
+                const result =
+                    filterRecords(
+                        records,
+                        "Rick",
+                        "All"
+                    );
+
+                expect(
+                    result.length
+                ).toBeGreaterThan(0);
+
+                expect(
+                    result.every(
+                        (record) =>
+                            record.customer
+                                .toLowerCase()
+                                .includes("rick")
+                    )
+                ).toBe(true);
+            }
+        );
+
+
+        test(
+            "status filter works",
+            () => {
+
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        100
+                    );
+
+                const result =
+                    filterRecords(
+                        records,
+                        "",
+                        "Out for Delivery"
+                    );
+
+                expect(
+                    result.length
+                ).toBe(100);
+
+                expect(
+                    result.every(
+                        (record) =>
+                            record.status ===
+                            "Out for Delivery"
+                    )
+                ).toBe(true);
+            }
+        );
+
+
+        test(
+            "empty search returns all records",
+            () => {
+
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        100
+                    );
+
+                const result =
+                    filterRecords(
+                        records,
+                        "",
+                        "All"
+                    );
+
+                expect(
+                    result
+                ).toHaveLength(100);
+            }
+        );
+
+
+        test(
+            "unknown search returns empty result",
+            () => {
+
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        100
+                    );
+
+                const result =
+                    filterRecords(
+                        records,
+                        "XYZ-NOT-FOUND",
+                        "All"
+                    );
+
+                expect(
+                    result
+                ).toHaveLength(0);
+            }
+        );
+
+
+        test(
+            "search input is limited to 50 characters",
+            () => {
+
+                const longSearch =
+                    "a".repeat(200);
+
+                const result =
+                    getSafeSearchValue(
+                        longSearch
+                    );
+
+                expect(
+                    result.length
+                ).toBe(50);
+            }
+        );
+
+
+        test(
+            "empty dataset is handled safely",
+            () => {
+
+                const result =
+                    filterRecords(
+                        [],
+                        "",
+                        "All"
+                    );
+
+                expect(
+                    result
+                ).toEqual([]);
+            }
+        );
+
+
+        test(
+            "30,000 record filtering stays within threshold",
+            () => {
+
+                const records =
+                    createStressDataset(
+                        [sampleCharacter],
+                        30000
+                    );
+
+                const start =
+                    performance.now();
+
+                filterRecords(
+                    records,
+                    "Rick",
+                    "Out for Delivery"
+                );
+
+                const duration =
+                    performance.now() - start;
+
+                expect(
+                    duration
+                ).toBeLessThan(1000);
+            }
+        );
+
+    }
+);

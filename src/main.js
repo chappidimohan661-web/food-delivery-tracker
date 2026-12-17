@@ -1,63 +1,19 @@
 import { CONFIG } from "../config.js";
 
+import {
+    fetchAllCharacters,
+    createStressDataset,
+    filterRecords,
+    getSafeSearchValue
+} from "./api.js";
+
 const state = {
-    allRecords: [],
+    records: [],
     filteredRecords: [],
-    currentPage: 1
+    currentPage: 1,
+    search: "",
+    status: CONFIG.DEFAULT_STATUS
 };
-
-
-// =====================================================
-// DATA GENERATION
-// =====================================================
-
-const customers = [
-    "Rahul",
-    "Priya",
-    "Arjun",
-    "Sneha",
-    "Kiran",
-    "Ananya",
-    "Vijay",
-    "Divya",
-    "Rohit",
-    "Keerthi"
-];
-
-const foods = [
-    "Chicken Biryani",
-    "Paneer Pizza",
-    "Veg Burger",
-    "Masala Dosa",
-    "Chicken Noodles",
-    "Paneer Butter Masala",
-    "Veg Fried Rice",
-    "Chicken Wrap",
-    "Mushroom Biryani",
-    "Cheese Sandwich"
-];
-
-
-function generateRecords(count) {
-    const records = [];
-
-    for (let i = 1; i <= count; i++) {
-        const status =
-            CONFIG.STATUSES[(i - 1) % CONFIG.STATUSES.length];
-
-        records.push({
-            id: i,
-            customer: customers[(i - 1) % customers.length],
-            food: foods[(i - 1) % foods.length],
-            status,
-            amount: 120 + ((i * 37) % 680),
-            deliveryTime: 20 + ((i * 7) % 41)
-        });
-    }
-
-    return records;
-}
-
 
 // =====================================================
 // DOM ELEMENTS
@@ -87,23 +43,11 @@ const elements = {
 
 
 // =====================================================
-// INPUT VALIDATION
-// =====================================================
-
-function getSafeSearchValue(value) {
-    return String(value)
-        .slice(0, CONFIG.MAX_SEARCH_LENGTH)
-        .trim()
-        .toLowerCase();
-}
-
-
-// =====================================================
 // SECURITY
 // =====================================================
 
 function escapeHTML(value) {
-    return String(value)
+    return String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
@@ -113,126 +57,138 @@ function escapeHTML(value) {
 
 
 // =====================================================
-// FILTERING
+// DASHBOARD
 // =====================================================
 
-function filterRecords() {
-    const searchValue = getSafeSearchValue(
-        elements.searchInput.value
-    );
+function updateDashboard(records) {
+    const total = records.length;
 
-    const selectedStatus = elements.statusFilter.value;
+    const active = records.filter(
+        (record) =>
+            record.status === "Preparing" ||
+            record.status === "Out for Delivery"
+    ).length;
 
-    state.filteredRecords = state.allRecords.filter((record) => {
+    const delivered = records.filter(
+        (record) => record.status === "Delivered"
+    ).length;
 
-        const matchesSearch =
-            record.customer.toLowerCase().includes(searchValue) ||
-            record.food.toLowerCase().includes(searchValue) ||
-            String(record.id).includes(searchValue);
+    const average =
+        total === 0
+            ? 0
+            : Math.round(
+                  records.reduce(
+                      (sum, record) =>
+                          sum + record.deliveryTime,
+                      0
+                  ) / total
+              );
 
-        const matchesStatus =
-            selectedStatus === "All" ||
-            record.status === selectedStatus;
+    elements.totalOrders.textContent =
+        total.toLocaleString();
 
-        return matchesSearch && matchesStatus;
-    });
+    elements.activeOrders.textContent =
+        active.toLocaleString();
 
-    state.currentPage = 1;
+    elements.deliveredOrders.textContent =
+        delivered.toLocaleString();
 
-    renderOrders();
+    elements.averageTime.textContent =
+        `${average} min`;
+
+    elements.recordCount.textContent =
+        `${records.length.toLocaleString()} records`;
 }
 
 
 // =====================================================
-// STATUS CLASS
+// ORDER CARD
 // =====================================================
 
-function getStatusClass(status) {
-    if (status === "Delivered") {
-        return "delivered";
-    }
+function createOrderCard(record) {
+    return `
+        <article class="order-card">
 
-    if (status === "Out for Delivery") {
-        return "out";
-    }
+            <div class="order-image-wrapper">
 
-    if (status === "Cancelled") {
-        return "cancelled";
-    }
+                <img
+                    class="order-image"
+                    src="${escapeHTML(record.image)}"
+                    alt="${escapeHTML(record.customer)}"
+                    onerror="this.style.display='none'"
+                >
 
-    return "";
+            </div>
+
+            <div class="order-main">
+
+                <span class="order-id">
+                    #${escapeHTML(record.id)}
+                </span>
+
+                <h3>
+                    ${escapeHTML(record.food)}
+                </h3>
+
+                <p>
+                    ${escapeHTML(record.customer)}
+                </p>
+
+                <small>
+                    ${escapeHTML(record.species)}
+                </small>
+
+            </div>
+
+            <div class="order-details">
+
+                <span class="status">
+                    ${escapeHTML(record.status)}
+                </span>
+
+                <strong>
+                    ₹${escapeHTML(
+                        record.amount.toFixed(2)
+                    )}
+                </strong>
+
+                <span>
+                    ${escapeHTML(record.deliveryTime)} min
+                </span>
+
+            </div>
+
+        </article>
+    `;
 }
 
 
 // =====================================================
-// RENDER ORDERS
+// PAGINATION
 // =====================================================
 
-function renderOrders() {
+function getPageRecords(records) {
+    const start =
+        (state.currentPage - 1) *
+        CONFIG.PAGE_SIZE;
+
+    const end =
+        start + CONFIG.PAGE_SIZE;
+
+    return records.slice(start, end);
+}
+
+function updatePagination(totalRecords) {
     const totalPages = Math.max(
         1,
         Math.ceil(
-            state.filteredRecords.length /
-            CONFIG.PAGE_SIZE
+            totalRecords / CONFIG.PAGE_SIZE
         )
     );
 
     if (state.currentPage > totalPages) {
         state.currentPage = totalPages;
     }
-
-    const start =
-        (state.currentPage - 1) *
-        CONFIG.PAGE_SIZE;
-
-    const pageRecords =
-        state.filteredRecords.slice(
-            start,
-            start + CONFIG.PAGE_SIZE
-        );
-
-    elements.orderList.innerHTML = "";
-
-    if (pageRecords.length === 0) {
-        elements.emptyMessage.hidden = false;
-    } else {
-        elements.emptyMessage.hidden = true;
-
-        pageRecords.forEach((record) => {
-            const article = document.createElement("article");
-
-            article.className = "order-card";
-
-            article.innerHTML = `
-                <div class="order-top">
-                    <div>
-                        <span class="order-id">
-                            Order #${escapeHTML(record.id)}
-                        </span>
-
-                        <h3>
-                            ${escapeHTML(record.customer)}
-                        </h3>
-                    </div>
-
-                    <span class="status-badge ${getStatusClass(record.status)}">
-                        ${escapeHTML(record.status)}
-                    </span>
-                </div>
-
-                <div class="order-details">
-                    <span>🍽️ ${escapeHTML(record.food)}</span>
-                    <span>💰 ₹${escapeHTML(record.amount)}</span>
-                    <span>🕒 ${escapeHTML(record.deliveryTime)} minutes</span>
-                </div>
-            `;
-
-            elements.orderList.appendChild(article);
-        });
-    }
-
-    elements.recordCount.textContent =
-        `${state.filteredRecords.length.toLocaleString()} records`;
 
     elements.pageInfo.textContent =
         `Page ${state.currentPage} of ${totalPages}`;
@@ -246,58 +202,117 @@ function renderOrders() {
 
 
 // =====================================================
-// DASHBOARD
+// RENDER
 // =====================================================
 
-function updateDashboard() {
-    const total = state.allRecords.length;
+function renderOrders() {
+    const pageRecords =
+        getPageRecords(state.filteredRecords);
 
-    const active =
-        state.allRecords.filter(
-            (record) => record.status === "Out for Delivery"
-        ).length;
+    elements.orderList.innerHTML =
+        pageRecords
+            .map(createOrderCard)
+            .join("");
 
-    const delivered =
-        state.allRecords.filter(
-            (record) => record.status === "Delivered"
-        ).length;
+    const hasResults =
+        state.filteredRecords.length > 0;
 
-    const totalDeliveryTime =
-        state.allRecords.reduce(
-            (sum, record) => sum + record.deliveryTime,
-            0
+    elements.emptyMessage.hidden =
+        hasResults;
+
+    elements.orderList.hidden =
+        !hasResults;
+
+    updatePagination(
+        state.filteredRecords.length
+    );
+}
+
+
+// =====================================================
+// FILTER
+// =====================================================
+
+function applyFilters() {
+    const startTime =
+        performance.now();
+
+    state.search =
+        getSafeSearchValue(
+            elements.searchInput.value
         );
 
-    const average =
-        total > 0
-            ? Math.round(totalDeliveryTime / total)
-            : 0;
+    state.status =
+        elements.statusFilter.value;
 
-    elements.totalOrders.textContent =
-        total.toLocaleString();
+    state.currentPage = 1;
 
-    elements.activeOrders.textContent =
-        active.toLocaleString();
+    state.filteredRecords =
+        filterRecords(
+            state.records,
+            state.search,
+            state.status
+        );
 
-    elements.deliveredOrders.textContent =
-        delivered.toLocaleString();
+    updateDashboard(
+        state.filteredRecords
+    );
 
-    elements.averageTime.textContent =
-        `${average} min`;
+    renderOrders();
+
+    const duration =
+        (
+            performance.now() -
+            startTime
+        ).toFixed(2);
+
+    elements.timing.textContent =
+        `Filter + render: ${duration} ms`;
+
+    elements.footerTiming.textContent =
+        `30,000 records • Last update: ${duration} ms`;
 }
 
 
 // =====================================================
-// ERROR HANDLING
+// LOADING
 // =====================================================
 
-function showError(message) {
-    elements.errorMessage.textContent = message;
-    elements.errorMessage.hidden = false;
-}
+function showLoading() {
+    elements.orderList.innerHTML = `
+        <div class="loading-state">
 
-function hideError() {
+            <h3>
+                Loading delivery data...
+            </h3>
+
+            <p>
+                Fetching data from Rick and Morty API
+            </p>
+
+        </div>
+    `;
+
+    elements.orderList.hidden = false;
+    elements.emptyMessage.hidden = true;
     elements.errorMessage.hidden = true;
+}
+
+
+// =====================================================
+// ERROR
+// =====================================================
+
+function showError(error) {
+    console.error(error);
+
+    elements.errorMessage.hidden = false;
+
+    elements.errorMessage.textContent =
+        "Unable to load delivery data from the API. Please try again.";
+
+    elements.orderList.hidden = true;
+    elements.emptyMessage.hidden = true;
 }
 
 
@@ -305,60 +320,95 @@ function hideError() {
 // INITIALIZE
 // =====================================================
 
-function initializeApp() {
-    const startTime = performance.now();
-
+async function initializeApp() {
     try {
-        state.allRecords =
-            generateRecords(CONFIG.RECORD_COUNT);
 
-        state.filteredRecords =
-            [...state.allRecords];
+        showLoading();
 
-        updateDashboard();
-        renderOrders();
-
-        const endTime = performance.now();
-        const elapsed =
-            (endTime - startTime).toFixed(2);
+        const startTime =
+            performance.now();
 
         elements.timing.textContent =
-            `Loaded 25,000 records in ${elapsed} ms`;
+            "Fetching API data...";
+
+        const characters =
+            await fetchAllCharacters();
+
+        const apiDuration =
+            (
+                performance.now() -
+                startTime
+            ).toFixed(2);
+
+        elements.timing.textContent =
+            `API fetch: ${apiDuration} ms`;
+
+        const processingStart =
+            performance.now();
+
+        state.records =
+            createStressDataset(
+                characters,
+                CONFIG.RECORD_COUNT
+            );
+
+        state.filteredRecords =
+            [...state.records];
+
+        updateDashboard(
+            state.filteredRecords
+        );
+
+        renderOrders();
+
+        const totalDuration =
+            (
+                performance.now() -
+                startTime
+            ).toFixed(2);
+
+        const processingDuration =
+            (
+                performance.now() -
+                processingStart
+            ).toFixed(2);
+
+        elements.timing.textContent =
+            `30,000 records • API: ${apiDuration} ms • Processing: ${processingDuration} ms • Total: ${totalDuration} ms`;
 
         elements.footerTiming.textContent =
-            `25,000 records processed in ${elapsed} ms`;
-
-        hideError();
+            `30,000 records • Loaded in ${totalDuration} ms`;
 
     } catch (error) {
-        console.error(error);
 
-        showError(
-            "Unable to load delivery records. Please refresh the page."
-        );
+        showError(error);
+
     }
 }
 
 
 // =====================================================
-// EVENT LISTENERS
+// EVENTS
 // =====================================================
 
 elements.searchInput.addEventListener(
     "input",
-    filterRecords
+    applyFilters
 );
 
 elements.statusFilter.addEventListener(
     "change",
-    filterRecords
+    applyFilters
 );
 
 elements.previousButton.addEventListener(
     "click",
     () => {
+
         if (state.currentPage > 1) {
+
             state.currentPage--;
+
             renderOrders();
         }
     }
@@ -367,13 +417,19 @@ elements.previousButton.addEventListener(
 elements.nextButton.addEventListener(
     "click",
     () => {
-        const totalPages = Math.ceil(
-            state.filteredRecords.length /
-            CONFIG.PAGE_SIZE
-        );
 
-        if (state.currentPage < totalPages) {
+        const totalPages =
+            Math.ceil(
+                state.filteredRecords.length /
+                CONFIG.PAGE_SIZE
+            );
+
+        if (
+            state.currentPage < totalPages
+        ) {
+
             state.currentPage++;
+
             renderOrders();
         }
     }
@@ -381,7 +437,7 @@ elements.nextButton.addEventListener(
 
 
 // =====================================================
-// START APPLICATION
+// START
 // =====================================================
 
 initializeApp();
