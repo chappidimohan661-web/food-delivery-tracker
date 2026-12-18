@@ -1,5 +1,11 @@
+const envRecordCount = Number(import.meta.env.VITE_RECORD_COUNT);
+const envApiTimeout = Number(import.meta.env.VITE_API_TIMEOUT);
+
 export const CONFIG = {
-    RECORD_COUNT: 30000,
+    RECORD_COUNT:
+        Number.isFinite(envRecordCount) && envRecordCount > 0
+            ? envRecordCount
+            : 35000,
 
     PAGE_SIZE: 20,
 
@@ -8,9 +14,15 @@ export const CONFIG = {
     API_BASE_URL:
         "https://rickandmortyapi.com/api/character",
 
-    API_TIMEOUT_MS: 10000,
+    API_TIMEOUT_MS:
+        Number.isFinite(envApiTimeout) && envApiTimeout > 0
+            ? envApiTimeout
+            : 10000,
 
     TOAST_DURATION_MS: 3000,
+
+    APP_ENV:
+        import.meta.env.VITE_APP_ENV || "development",
 
     STATUSES: [
         "Preparing",
@@ -21,5 +33,5 @@ export const CONFIG = {
 
     DEFAULT_STATUS: "All",
 
-    TIMING_LABEL: "30,000 records"
+    TIMING_LABEL: "35,000 records"
 };
