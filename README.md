@@ -1,11 +1,11 @@
 # Food Delivery Tracker
 
-## Day 19 — Task 1
-### Vite Configuration Environments
+## Day 19 — Task 2
+### Mobile Breakpoint Layouts
 
 Food Delivery Tracker is a Vanilla JavaScript dashboard that consumes the public Rick and Morty API and processes exactly 35,000 delivery records.
 
-Day 19 Task 1 adds Vite configuration environments, absolute imports, build optimization, environment-based settings, SVG asset processing, and optimized production builds.
+Day 19 Task 2 adds mobile-first CSS layouts, responsive breakpoints, touch-friendly interaction adaptations, responsive controls, and mobile accessibility improvements.
 
 ## Features
 
@@ -16,10 +16,17 @@ Day 19 Task 1 adds Vite configuration environments, absolute imports, build opti
 - Delivery status filtering
 - Pagination
 - Delivery statistics dashboard
+- Mobile-first CSS architecture
+- Responsive breakpoint layouts
+- Touch-friendly controls
+- Touch-device interaction adaptations
+- Desktop hover interactions
 - Loading transitions
 - Toast notifications
-- CSS micro-interactions
-- Responsive design
+- Card micro-interactions
+- Responsive order cards
+- Responsive pagination
+- Responsive toast notifications
 - Reduced-motion accessibility support
 - API timeout protection
 - Error and empty-state handling
@@ -30,8 +37,7 @@ Day 19 Task 1 adds Vite configuration environments, absolute imports, build opti
 - Vite production build
 - Environment-based configuration
 - Absolute import aliases
-- Optimized asset processing
-- SVG application asset
+- SVG asset processing
 - GitHub Actions CI
 
 ## Technology Stack
@@ -45,67 +51,121 @@ Day 19 Task 1 adds Vite configuration environments, absolute imports, build opti
 - Git & GitHub
 - GitHub Actions
 
-## Day 19 Task 1 — Vite Configuration
+## Day 19 Task 2 — Mobile Breakpoint Layouts
 
-The project uses a dedicated `vite.config.js` file to configure development and production environments.
+The dashboard follows a mobile-first responsive design strategy.
 
-### Vite Configuration Includes
+The base CSS layout is designed for small screens first and progressively expands through breakpoint-specific layouts.
 
-- Absolute import aliases
-- Production build optimization
-- JavaScript target configuration
-- CSS minification
-- Asset processing
-- Source map configuration
-- Chunk size warning configuration
-- Development server configuration
-- Preview server configuration
-- Relative production base path
+### Mobile-First Strategy
 
-## Absolute Imports
+The default layout targets mobile devices.
 
-The project uses Vite aliases to avoid long relative import paths.
+The application uses:
 
-Available aliases:
+- Single-column statistics
+- Single-column order cards
+- Stacked search and filter controls
+- Full-width touch-friendly buttons
+- Responsive data information
+- Full-width mobile toast notifications
+- Touch-friendly spacing
+- Minimum 44px-style interactive controls
 
-- `@` → `src`
-- `@config` → `config.js`
-- `@api` → `src/api.js`
-- `@styles` → `src/style.css`
-- `@assets` → `src/assets`
+Larger screen layouts are added through CSS media queries.
 
-Example:
+## Responsive Breakpoints
 
-```javascript
-import { CONFIG } from "@config";
+The project uses the following breakpoints:
 
-import {
-    fetchAllCharacters,
-    createStressDataset,
-    filterRecords,
-    getSafeSearchValue
-} from "@api";
-Environment Configuration
-Environment-specific settings are stored outside the main application logic.
-Development Environment
-.env.development
-VITE_APP_ENV=development
-VITE_API_TIMEOUT=10000
-VITE_RECORD_COUNT=35000
+### 480px
 
-Production Environment
-.env.production
-VITE_APP_ENV=production
-VITE_API_TIMEOUT=10000
-VITE_RECORD_COUNT=35000
+- Two-column statistics
+- Improved pagination layout
+- Compact toast width
 
-Vite automatically loads the environment file according to the selected build mode.
+### 640px
 
-Frontend environment variables use the VITE_ prefix.
+- Two-column order cards
+- Two-column search/filter controls
+- Larger header layout
 
-No secrets or private credentials are stored in frontend environment files.
-Application Configuration
-config.js reads environment variables through Vite.
+### 768px
+
+- Four-column statistics
+- Improved desktop spacing
+- Horizontal dataset information layout
+
+### 1024px
+
+- Three-column order card grid
+- Expanded desktop content spacing
+- Larger dashboard presentation
+
+## Touch Interaction Adaptation
+
+Desktop hover effects are enabled only when the device supports hover:
+
+```css
+@media (hover: hover) and (pointer: fine)
+Desktop users receive:
+- Card elevation
+- Image zoom
+- Status badge movement
+- Pagination hover effects
+- Statistics card hover effects
+Touch devices use:
+@media (hover: none), (pointer: coarse)
+
+Touch adaptations include:
+- No dependency on hover
+- Tap-scale feedback
+- Touch-friendly buttons
+- No unwanted image zoom
+- Stable focused form controls
+This prevents desktop-only hover behavior from causing usability problems on phones and tablets.
+Responsive Order Cards
+Order cards automatically change their layout based on screen width.
+
+Mobile:
+1 column
+
+Tablet:
+2 columns
+
+Desktop:
+3 columns
+
+Only visible paginated records are rendered to reduce unnecessary DOM work.
+Responsive Controls
+The search and status controls are stacked on small screens.
+
+On larger screens they become a multi-column layout.
+
+This keeps the controls easy to use with touch input while making better use of desktop screen space.
+Responsive Pagination
+Pagination uses full-width buttons on small screens.
+
+At larger breakpoints:
+- Previous button aligns left
+- Page information remains centered
+- Next button aligns right
+Buttons maintain large touch targets and clear focus states.
+Responsive Toast
+Toast notifications are full-width within safe mobile margins.
+
+At larger screen sizes, the toast becomes a compact fixed-width notification positioned at the bottom-right.
+Accessibility
+- Semantic HTML structure
+- ARIA labels and live regions
+- Keyboard-friendly controls
+- Visible focus states
+- Touch-friendly interactive controls
+- Reduced-motion support using prefers-reduced-motion
+- Accessible loading and error states
+Users who prefer reduced motion will have animations and transitions minimized.
+Configuration
+Application settings remain outside the main application logic in config.js.
 
 Important settings include:
 - RECORD_COUNT
@@ -115,30 +175,10 @@ Important settings include:
 - TOAST_DURATION_MS
 - APP_ENV
 - API_BASE_URL
-The application falls back to safe default values when environment values are missing or invalid.
-Build Optimization
-Production builds are optimized using Vite configuration.
+Environment-specific settings are stored in:
+.env.development
+.env.production
 
-Optimization includes:
-- ES2022 build target
-- JavaScript minification
-- CSS minification
-- Asset processing
-- Relative asset paths
-- Compressed size reporting
-- Chunk size monitoring
-- Production source-map control
-Development builds retain source maps for easier debugging.
-
-Production builds disable unnecessary source maps for a smaller deployment footprint.
-Asset Processing
-The project includes an SVG application asset:
-src/assets/app-icon.svg
-
-The SVG asset is imported through the Vite asset pipeline:
-import appIcon from "@assets/app-icon.svg";
-
-Vite processes and bundles the asset during production builds.
 Performance
 The application handles exactly 35,000 records.
 
@@ -149,7 +189,7 @@ The dashboard measures:
 - Filter and render time
 Performance timing is displayed directly in the application.
 
-The required stress-test dataset was increased from 30,000 records to 35,000 records for Day 19 Task 1.
+The Day 19 stress-test target is exactly 35,000 records.
 Security
 - Search input is limited to 50 characters.
 - API values are escaped before HTML rendering.
@@ -157,7 +197,7 @@ Security
 - Invalid API responses are handled safely.
 - External API data is treated as untrusted input.
 - No API secrets are stored in frontend source code.
-- Environment variables are used only for non-sensitive frontend configuration.
+- Frontend environment variables contain only non-sensitive configuration.
 Error Handling
 The application handles:
 - API request failures
@@ -167,15 +207,7 @@ The application handles:
 - Empty search results
 - Invalid dataset input
 - Invalid environment values
-Safe fallback configuration values are used when environment settings are invalid.
-Accessibility
-- Semantic HTML structure
-- ARIA labels and live regions
-- Keyboard-friendly controls
-- Visible focus states
-- Reduced-motion support using prefers-reduced-motion
-- Accessible loading and error states
-Users who prefer reduced motion will have animations and transitions minimized.
+Safe fallback values are used for invalid environment configuration.
 Testing
 Run the test suite:
 npm test
@@ -216,31 +248,28 @@ GitHub Actions runs the production build and test suite on pushes and pull reque
 The CI command is:
 npm run check
 
-The workflow uses Node.js and installs dependencies using npm ci.
 Design Notes
-The project keeps configuration separate from application logic.
+The application follows a mobile-first approach instead of creating a desktop layout and shrinking it for mobile.
 
-Vite aliases make imports easier to maintain as the project grows.
+The smallest screen layout is the foundation.
 
-Environment files allow development and production settings to be managed independently.
+Additional layout capabilities are introduced using CSS media queries.
 
-Build optimization is handled through Vite instead of adding unnecessary build tools.
+Hover interactions are separated from touch interactions using pointer and hover capability media queries.
 
-SVG assets are processed through the Vite asset pipeline.
+This prevents mobile devices from relying on hover states that do not exist on touch screens.
 Trade-offs
-Environment Variables
-Vite environment variables are useful for compile-time configuration, but values using the VITE_ prefix are exposed to the frontend.
-
-Therefore, no secrets are stored in these variables.
-Absolute Imports
-Aliases improve code readability and reduce relative path complexity, but they require Vite configuration.
-Asset Processing
-Using Vite's asset pipeline provides optimized production assets, but asset paths should be managed through imports rather than arbitrary runtime paths.
+Mobile-First CSS
+Mobile-first CSS improves small-screen usability and provides a simpler responsive foundation, but requires additional breakpoint rules for larger layouts.
+Hover Adaptation
+Desktop hover effects improve visual feedback, but they are not appropriate for touch devices. Pointer capability detection is therefore used to separate hover and touch behavior.
+Touch Feedback
+Small scale changes on active touch interactions provide feedback without requiring hover.
 35,000 Records
 The public API dataset is smaller than the required stress-test size, so normalized API records are repeated to create exactly 35,000 records.
 Pagination
-Only a limited number of records are rendered at once to reduce unnecessary DOM work.
-Build Optimization
-Production minification improves deployment size and performance, while development source maps are retained for debugging.
+Only a limited number of records are rendered at once to reduce DOM work and improve responsiveness.
+Responsive Toast
+Mobile notifications use a wider layout for readability, while desktop notifications use a compact fixed-width presentation.
 Project Goal
-Day 19 Task 1 demonstrates how Vite configuration environments, absolute imports, build optimization, environment-based settings, and asset processing can improve a production-style Vanilla JavaScript application while maintaining performance, accessibility, security, testing, and responsive design.
+Day 19 Task 2 demonstrates how mobile-first CSS breakpoint layouts and touch-friendly interaction adaptations can make a production-style Vanilla JavaScript application responsive across phones, tablets, and desktop devices while maintaining performance, accessibility, security, testing, and responsive design.
