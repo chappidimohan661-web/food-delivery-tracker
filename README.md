@@ -1,29 +1,24 @@
 # Food Delivery Tracker
 
-## Day 18 — Task 2
-### Aesthetic CSS Micro-effects
+## Day 19 — Task 1
+### Vite Configuration Environments
 
-Food Delivery Tracker is a Vanilla JavaScript dashboard that consumes the public Rick and Morty API and processes exactly 30,000 delivery records.
+Food Delivery Tracker is a Vanilla JavaScript dashboard that consumes the public Rick and Morty API and processes exactly 35,000 delivery records.
 
-Day 18 Task 2 adds subtle CSS micro-interactions, loading transitions, toast notification panels, responsive effects, and accessible reduced-motion support.
+Day 19 Task 1 adds Vite configuration environments, absolute imports, build optimization, environment-based settings, SVG asset processing, and optimized production builds.
 
 ## Features
 
 - Asynchronous Rick and Morty API fetching
 - Multiple API page requests
-- Exactly 30,000 records
+- Exactly 35,000 records
 - Real-time search filtering
 - Delivery status filtering
 - Pagination
 - Delivery statistics dashboard
-- Loading transition and animated spinner
-- Toast notification animation
-- Card entrance animations
-- Card hover micro-interactions
-- Image hover effects
-- Input focus transitions
-- Pagination button interactions
-- Status badge micro-interactions
+- Loading transitions
+- Toast notifications
+- CSS micro-interactions
 - Responsive design
 - Reduced-motion accessibility support
 - API timeout protection
@@ -33,6 +28,10 @@ Day 18 Task 2 adds subtle CSS micro-interactions, loading transitions, toast not
 - Performance timing
 - Vitest testing
 - Vite production build
+- Environment-based configuration
+- Absolute import aliases
+- Optimized asset processing
+- SVG application asset
 - GitHub Actions CI
 
 ## Technology Stack
@@ -46,118 +45,141 @@ Day 18 Task 2 adds subtle CSS micro-interactions, loading transitions, toast not
 - Git & GitHub
 - GitHub Actions
 
-## Day 18 Task 2 — Aesthetic Micro-effects
+## Day 19 Task 1 — Vite Configuration
 
-The dashboard uses CSS animations and transitions to improve the user experience without using external UI libraries.
+The project uses a dedicated `vite.config.js` file to configure development and production environments.
 
-### Loading Effects
+### Vite Configuration Includes
 
-The loading state includes:
+- Absolute import aliases
+- Production build optimization
+- JavaScript target configuration
+- CSS minification
+- Asset processing
+- Source map configuration
+- Chunk size warning configuration
+- Development server configuration
+- Preview server configuration
+- Relative production base path
 
-- Fade-in transition
-- Animated circular spinner
-- Subtle loading text pulse
+## Absolute Imports
 
-### Toast Notifications
+The project uses Vite aliases to avoid long relative import paths.
 
-The application displays animated toast panels for:
+Available aliases:
 
-- Successful API loading
-- Filter updates
-- Page changes
-- API loading failures
+- `@` → `src`
+- `@config` → `config.js`
+- `@api` → `src/api.js`
+- `@styles` → `src/style.css`
+- `@assets` → `src/assets`
 
-Toast notifications automatically disappear after the configured duration.
+Example:
 
-### Card Micro-interactions
+```javascript
+import { CONFIG } from "@config";
 
-Delivery cards include:
+import {
+    fetchAllCharacters,
+    createStressDataset,
+    filterRecords,
+    getSafeSearchValue
+} from "@api";
+Environment Configuration
+Environment-specific settings are stored outside the main application logic.
+Development Environment
+.env.development
+VITE_APP_ENV=development
+VITE_API_TIMEOUT=10000
+VITE_RECORD_COUNT=35000
 
-- Entrance animation
-- Hover elevation
-- Subtle scale effect
-- Image zoom effect
-- Status badge interaction
-- Amount emphasis on hover
+Production Environment
+.env.production
+VITE_APP_ENV=production
+VITE_API_TIMEOUT=10000
+VITE_RECORD_COUNT=35000
 
-### Form Micro-interactions
+Vite automatically loads the environment file according to the selected build mode.
 
-Search and filter controls include:
+Frontend environment variables use the VITE_ prefix.
 
-- Hover border transition
-- Focus border transition
-- Focus ring
-- Small upward movement on focus
-
-### Pagination Micro-interactions
-
-Pagination buttons include:
-
-- Hover elevation
-- Background transition
-- Press-scale effect
-
-## Configuration
-
-Application settings are maintained outside the main application logic in `config.js`.
+No secrets or private credentials are stored in frontend environment files.
+Application Configuration
+config.js reads environment variables through Vite.
 
 Important settings include:
+- RECORD_COUNT
+- PAGE_SIZE
+- MAX_SEARCH_LENGTH
+- API_TIMEOUT_MS
+- TOAST_DURATION_MS
+- APP_ENV
+- API_BASE_URL
+The application falls back to safe default values when environment values are missing or invalid.
+Build Optimization
+Production builds are optimized using Vite configuration.
 
-- `RECORD_COUNT: 30000`
-- `PAGE_SIZE: 20`
-- `MAX_SEARCH_LENGTH: 50`
-- `API_TIMEOUT_MS: 10000`
-- `TOAST_DURATION_MS: 3000`
+Optimization includes:
+- ES2022 build target
+- JavaScript minification
+- CSS minification
+- Asset processing
+- Relative asset paths
+- Compressed size reporting
+- Chunk size monitoring
+- Production source-map control
+Development builds retain source maps for easier debugging.
 
-## Performance
+Production builds disable unnecessary source maps for a smaller deployment footprint.
+Asset Processing
+The project includes an SVG application asset:
+src/assets/app-icon.svg
 
-The application handles exactly **30,000 records**.
+The SVG asset is imported through the Vite asset pipeline:
+import appIcon from "@assets/app-icon.svg";
+
+Vite processes and bundles the asset during production builds.
+Performance
+The application handles exactly 35,000 records.
 
 The dashboard measures:
-
 - API fetch time
 - Dataset processing time
 - Total loading time
 - Filter and render time
-
 Performance timing is displayed directly in the application.
 
-## Security
-
+The required stress-test dataset was increased from 30,000 records to 35,000 records for Day 19 Task 1.
+Security
 - Search input is limited to 50 characters.
 - API values are escaped before HTML rendering.
 - API requests use timeout protection.
 - Invalid API responses are handled safely.
-- No API secrets are stored in frontend source code.
 - External API data is treated as untrusted input.
-
-## Error Handling
-
+- No API secrets are stored in frontend source code.
+- Environment variables are used only for non-sensitive frontend configuration.
+Error Handling
 The application handles:
-
 - API request failures
 - API timeout
 - Invalid API responses
 - Empty datasets
 - Empty search results
 - Invalid dataset input
-
-## Accessibility
-
+- Invalid environment values
+Safe fallback configuration values are used when environment settings are invalid.
+Accessibility
 - Semantic HTML structure
 - ARIA labels and live regions
 - Keyboard-friendly controls
 - Visible focus states
-- Reduced-motion support using `prefers-reduced-motion`
-
+- Reduced-motion support using prefers-reduced-motion
+- Accessible loading and error states
 Users who prefer reduced motion will have animations and transitions minimized.
-
-## Testing
-
+Testing
 Run the test suite:
-
-```bash
 npm test
+
 Run production build and tests:
 npm run check
 
@@ -165,7 +187,7 @@ The test suite covers:
 - API data normalization
 - API page fetching
 - API error handling
-- 30,000-record generation
+- 35,000-record generation
 - Unique record IDs
 - Required record fields
 - Search filtering
@@ -194,20 +216,31 @@ GitHub Actions runs the production build and test suite on pushes and pull reque
 The CI command is:
 npm run check
 
+The workflow uses Node.js and installs dependencies using npm ci.
 Design Notes
-The micro-effects are intentionally subtle so that they improve feedback without distracting from the delivery dashboard.
+The project keeps configuration separate from application logic.
 
-Animations are implemented with CSS keyframes and transitions rather than external animation libraries.
+Vite aliases make imports easier to maintain as the project grows.
 
-The application also respects the user's operating-system reduced-motion preference.
+Environment files allow development and production settings to be managed independently.
+
+Build optimization is handled through Vite instead of adding unnecessary build tools.
+
+SVG assets are processed through the Vite asset pipeline.
 Trade-offs
-CSS-only Visual Effects
-CSS animations and transitions were selected instead of external animation libraries to keep the application lightweight.
-Toast Notifications
-Toast panels provide immediate feedback without interrupting the user's workflow.
-30,000 Records
-The public API dataset is smaller than the required stress-test size, so normalized API records are repeated to create exactly 30,000 records.
+Environment Variables
+Vite environment variables are useful for compile-time configuration, but values using the VITE_ prefix are exposed to the frontend.
+
+Therefore, no secrets are stored in these variables.
+Absolute Imports
+Aliases improve code readability and reduce relative path complexity, but they require Vite configuration.
+Asset Processing
+Using Vite's asset pipeline provides optimized production assets, but asset paths should be managed through imports rather than arbitrary runtime paths.
+35,000 Records
+The public API dataset is smaller than the required stress-test size, so normalized API records are repeated to create exactly 35,000 records.
 Pagination
 Only a limited number of records are rendered at once to reduce unnecessary DOM work.
+Build Optimization
+Production minification improves deployment size and performance, while development source maps are retained for debugging.
 Project Goal
-Day 18 Task 2 demonstrates how aesthetic CSS micro-effects can improve a production-style Vanilla JavaScript application while maintaining performance, accessibility, security, testing, and responsive design.
+Day 19 Task 1 demonstrates how Vite configuration environments, absolute imports, build optimization, environment-based settings, and asset processing can improve a production-style Vanilla JavaScript application while maintaining performance, accessibility, security, testing, and responsive design.

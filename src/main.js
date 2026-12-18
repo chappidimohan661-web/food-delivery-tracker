@@ -1,11 +1,34 @@
-import { CONFIG } from "../config.js";
+import { CONFIG } from "@config";
 
 import {
     fetchAllCharacters,
     createStressDataset,
     filterRecords,
     getSafeSearchValue
-} from "./api.js";
+} from "@api";
+
+import appIcon from "@assets/app-icon.svg";
+
+
+// =====================================================
+// ASSET PROCESSING
+// =====================================================
+
+const favicon =
+    document.querySelector('link[rel="icon"]') ||
+    document.createElement("link");
+
+favicon.rel = "icon";
+favicon.href = appIcon;
+
+if (!favicon.parentElement) {
+    document.head.appendChild(favicon);
+}
+
+
+// =====================================================
+// STATE
+// =====================================================
 
 const state = {
     records: [],
@@ -15,6 +38,7 @@ const state = {
     status: CONFIG.DEFAULT_STATUS,
     toastTimer: null
 };
+
 
 // =====================================================
 // DOM ELEMENTS
@@ -61,10 +85,7 @@ function escapeHTML(value) {
 // TOAST
 // =====================================================
 
-function showToast(
-    title,
-    message
-) {
+function showToast(title, message) {
     const existingToast =
         document.querySelector(".toast");
 
@@ -254,6 +275,7 @@ function getPageRecords(records) {
     );
 }
 
+
 function updatePagination(totalRecords) {
     const totalPages =
         Math.max(
@@ -356,10 +378,9 @@ function applyFilters(
         `Filter + render: ${duration} ms`;
 
     elements.footerTiming.textContent =
-        `30,000 records • Last update: ${duration} ms`;
+        `${CONFIG.RECORD_COUNT.toLocaleString()} records • Last update: ${duration} ms`;
 
     if (showNotification) {
-
         showToast(
             "Filters updated",
             `${state.filteredRecords.length.toLocaleString()} orders found`
@@ -482,14 +503,14 @@ async function initializeApp() {
             ).toFixed(2);
 
         elements.timing.textContent =
-            `30,000 records • API: ${apiDuration} ms • Processing: ${processingDuration} ms • Total: ${totalDuration} ms`;
+            `${CONFIG.RECORD_COUNT.toLocaleString()} records • API: ${apiDuration} ms • Processing: ${processingDuration} ms • Total: ${totalDuration} ms`;
 
         elements.footerTiming.textContent =
-            `30,000 records • Loaded in ${totalDuration} ms`;
+            `${CONFIG.RECORD_COUNT.toLocaleString()} records • Loaded in ${totalDuration} ms`;
 
         showToast(
             "Delivery data loaded",
-            `30,000 records loaded in ${totalDuration} ms`
+            `${CONFIG.RECORD_COUNT.toLocaleString()} records loaded in ${totalDuration} ms`
         );
 
     } catch (error) {
@@ -514,6 +535,7 @@ elements.statusFilter.addEventListener(
     () => applyFilters(true)
 );
 
+
 elements.previousButton.addEventListener(
     "click",
     () => {
@@ -533,6 +555,7 @@ elements.previousButton.addEventListener(
         }
     }
 );
+
 
 elements.nextButton.addEventListener(
     "click",

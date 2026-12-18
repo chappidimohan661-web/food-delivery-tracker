@@ -10,12 +10,26 @@
 
     <meta
         name="description"
-        content="Food Delivery Tracker with asynchronous API data and real-time filtering."
+        content="Food Delivery Tracker with 35,000 records, asynchronous API data, real-time filtering and Vite optimized builds."
+    >
+
+    <meta
+        name="theme-color"
+        content="#4f46e5"
+    >
+
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="/src/assets/app-icon.svg"
     >
 
     <title>Food Delivery Tracker</title>
 
-    <link rel="stylesheet" href="/src/style.css">
+    <link
+        rel="stylesheet"
+        href="/src/style.css"
+    >
 </head>
 
 <body>
@@ -29,6 +43,7 @@
         <div class="container header-content">
 
             <div>
+
                 <p class="eyebrow">
                     FOOD DELIVERY TRACKER
                 </p>
@@ -38,9 +53,11 @@
                 </h1>
 
                 <p class="header-description">
-                    Track food delivery records using
-                    asynchronous API operations.
+                    Track 35,000 food delivery records
+                    using optimized Vite configuration
+                    and asynchronous API operations.
                 </p>
+
             </div>
 
         </div>
@@ -63,27 +80,34 @@
 
             <article class="stat-card">
                 <span>Total Orders</span>
+
                 <strong id="total-orders">
                     0
                 </strong>
             </article>
 
+
             <article class="stat-card">
                 <span>Active Orders</span>
+
                 <strong id="active-orders">
                     0
                 </strong>
             </article>
 
+
             <article class="stat-card">
                 <span>Delivered</span>
+
                 <strong id="delivered-orders">
                     0
                 </strong>
             </article>
 
+
             <article class="stat-card">
                 <span>Average Time</span>
+
                 <strong id="average-time">
                     0 min
                 </strong>
@@ -110,6 +134,7 @@
                     maxlength="50"
                     placeholder="Search customer, food, species or ID..."
                     autocomplete="off"
+                    aria-label="Search delivery orders"
                 >
 
             </div>
@@ -121,7 +146,10 @@
                     Delivery Status
                 </label>
 
-                <select id="status-filter">
+                <select
+                    id="status-filter"
+                    aria-label="Filter orders by delivery status"
+                >
 
                     <option value="All">
                         All Statuses
@@ -154,7 +182,10 @@
              DATA INFORMATION
         ================================================== -->
 
-        <section class="data-info">
+        <section
+            class="data-info"
+            aria-label="Dataset information"
+        >
 
             <div>
 
@@ -212,6 +243,7 @@
             class="message empty-message"
             hidden
         >
+
             <h3>
                 No orders found
             </h3>
@@ -219,6 +251,7 @@
             <p>
                 Try changing your search or status filter.
             </p>
+
         </div>
 
 
@@ -235,18 +268,25 @@
                 id="previous-button"
                 type="button"
                 disabled
+                aria-label="Go to previous page"
             >
                 Previous
             </button>
 
-            <span id="page-info">
+
+            <span
+                id="page-info"
+                aria-live="polite"
+            >
                 Page 1 of 1
             </span>
+
 
             <button
                 id="next-button"
                 type="button"
                 disabled
+                aria-label="Go to next page"
             >
                 Next
             </button>
@@ -265,18 +305,23 @@
         <div class="container">
 
             <p id="footer-timing">
-                30,000 records
+                35,000 records
             </p>
 
             <p>
                 Food Delivery Tracker •
-                Asynchronous Fetch Operations
+                Vite Configuration Environments •
+                Optimized Build
             </p>
 
         </div>
 
     </footer>
 
+
+    <!-- =================================================
+         APPLICATION
+    ================================================== -->
 
     <script
         type="module"
