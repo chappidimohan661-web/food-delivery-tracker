@@ -10,7 +10,7 @@
 
     <meta
         name="description"
-        content="Food Delivery Tracker with 35,000 records, mobile-first responsive layouts, touch-friendly interactions and Vite optimized builds."
+        content="Food Delivery Tracker with 40,000 records, accessible controls, keyboard navigation, responsive layouts and optimized Vite builds."
     >
 
     <meta
@@ -38,7 +38,10 @@
          HEADER
     ================================================== -->
 
-    <header class="site-header">
+    <header
+        class="site-header"
+        aria-labelledby="page-title"
+    >
 
         <div class="container header-content">
 
@@ -48,14 +51,18 @@
                     FOOD DELIVERY TRACKER
                 </p>
 
-                <h1>
+                <h1 id="page-title">
                     Delivery Dashboard
                 </h1>
 
-                <p class="header-description">
-                    Track 35,000 food delivery records
-                    with mobile-first responsive layouts,
-                    touch-friendly interactions,
+                <p
+                    class="header-description"
+                    id="page-description"
+                >
+                    Track 40,000 food delivery records
+                    with accessible controls,
+                    keyboard navigation,
+                    responsive layouts,
                     and optimized Vite builds.
                 </p>
 
@@ -70,46 +77,90 @@
          MAIN
     ================================================== -->
 
-    <main class="container">
+    <main
+        class="container"
+        aria-labelledby="page-title"
+    >
 
-        <!-- Dashboard Stats -->
+        <!-- =================================================
+             DASHBOARD STATS
+        ================================================== -->
 
         <section
             class="stats-grid"
-            aria-label="Delivery statistics"
+            aria-labelledby="stats-heading"
         >
 
-            <article class="stat-card">
-                <span>Total Orders</span>
+            <h2
+                id="stats-heading"
+                class="sr-only"
+            >
+                Delivery statistics
+            </h2>
 
-                <strong id="total-orders">
+            <article
+                class="stat-card"
+                aria-label="Total orders"
+            >
+                <span>
+                    Total Orders
+                </span>
+
+                <strong
+                    id="total-orders"
+                    aria-live="polite"
+                >
                     0
                 </strong>
             </article>
 
 
-            <article class="stat-card">
-                <span>Active Orders</span>
+            <article
+                class="stat-card"
+                aria-label="Active orders"
+            >
+                <span>
+                    Active Orders
+                </span>
 
-                <strong id="active-orders">
+                <strong
+                    id="active-orders"
+                    aria-live="polite"
+                >
                     0
                 </strong>
             </article>
 
 
-            <article class="stat-card">
-                <span>Delivered</span>
+            <article
+                class="stat-card"
+                aria-label="Delivered orders"
+            >
+                <span>
+                    Delivered
+                </span>
 
-                <strong id="delivered-orders">
+                <strong
+                    id="delivered-orders"
+                    aria-live="polite"
+                >
                     0
                 </strong>
             </article>
 
 
-            <article class="stat-card">
-                <span>Average Time</span>
+            <article
+                class="stat-card"
+                aria-label="Average delivery time"
+            >
+                <span>
+                    Average Time
+                </span>
 
-                <strong id="average-time">
+                <strong
+                    id="average-time"
+                    aria-live="polite"
+                >
                     0 min
                 </strong>
             </article>
@@ -121,7 +172,18 @@
              CONTROLS
         ================================================== -->
 
-        <section class="controls-section">
+        <section
+            class="controls-section"
+            aria-labelledby="controls-heading"
+        >
+
+            <h2
+                id="controls-heading"
+                class="sr-only"
+            >
+                Order filters
+            </h2>
+
 
             <div class="control-group">
 
@@ -131,12 +193,21 @@
 
                 <input
                     id="search-input"
+                    name="search"
                     type="search"
                     maxlength="50"
                     placeholder="Search customer, food, species or ID..."
                     autocomplete="off"
                     aria-label="Search delivery orders"
+                    aria-describedby="search-help"
                 >
+
+                <span
+                    id="search-help"
+                    class="sr-only"
+                >
+                    Enter up to 50 characters to search delivery orders.
+                </span>
 
             </div>
 
@@ -149,7 +220,9 @@
 
                 <select
                     id="status-filter"
+                    name="status"
                     aria-label="Filter orders by delivery status"
+                    aria-describedby="status-help"
                 >
 
                     <option value="All">
@@ -174,6 +247,13 @@
 
                 </select>
 
+                <span
+                    id="status-help"
+                    class="sr-only"
+                >
+                    Select a delivery status to filter the order list.
+                </span>
+
             </div>
 
         </section>
@@ -185,16 +265,30 @@
 
         <section
             class="data-info"
-            aria-label="Dataset information"
+            aria-labelledby="data-heading"
         >
+
+            <h2
+                id="data-heading"
+                class="sr-only"
+            >
+                Dataset information
+            </h2>
 
             <div>
 
-                <strong id="record-count">
+                <strong
+                    id="record-count"
+                    aria-live="polite"
+                >
                     0 records
                 </strong>
 
-                <span id="timing">
+                <span
+                    id="timing"
+                    role="status"
+                    aria-live="polite"
+                >
                     Waiting for API...
                 </span>
 
@@ -202,7 +296,9 @@
 
             <p>
                 External API:
-                Rick and Morty API
+                <span aria-label="Rick and Morty API">
+                    Rick and Morty API
+                </span>
             </p>
 
         </section>
@@ -216,6 +312,7 @@
             id="error-message"
             class="message error-message"
             role="alert"
+            aria-live="assertive"
             hidden
         >
             Unable to load delivery data.
@@ -227,11 +324,25 @@
         ================================================== -->
 
         <section
-            id="order-list"
-            class="order-list"
-            aria-live="polite"
-            aria-label="Food delivery orders"
+            aria-labelledby="orders-heading"
         >
+
+            <h2
+                id="orders-heading"
+                class="sr-only"
+            >
+                Food delivery orders
+            </h2>
+
+            <div
+                id="order-list"
+                class="order-list"
+                aria-live="polite"
+                aria-busy="false"
+                aria-label="Food delivery orders"
+            >
+            </div>
+
         </section>
 
 
@@ -242,6 +353,8 @@
         <div
             id="empty-message"
             class="message empty-message"
+            role="status"
+            aria-live="polite"
             hidden
         >
 
@@ -270,6 +383,7 @@
                 type="button"
                 disabled
                 aria-label="Go to previous page"
+                aria-controls="order-list"
             >
                 Previous
             </button>
@@ -277,7 +391,9 @@
 
             <span
                 id="page-info"
+                role="status"
                 aria-live="polite"
+                aria-atomic="true"
             >
                 Page 1 of 1
             </span>
@@ -288,6 +404,7 @@
                 type="button"
                 disabled
                 aria-label="Go to next page"
+                aria-controls="order-list"
             >
                 Next
             </button>
@@ -305,14 +422,17 @@
 
         <div class="container">
 
-            <p id="footer-timing">
-                35,000 records
+            <p
+                id="footer-timing"
+                aria-live="polite"
+            >
+                40,000 records
             </p>
 
             <p>
                 Food Delivery Tracker •
-                Mobile-First Responsive Layout •
-                Touch-Friendly UI
+                Accessible Responsive UI •
+                Keyboard-Friendly Controls
             </p>
 
         </div>
