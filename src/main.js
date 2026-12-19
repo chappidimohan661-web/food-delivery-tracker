@@ -9,9 +9,45 @@ import {
 
 import appIcon from "@assets/app-icon.svg";
 
+import {
+    loadFilters,
+    saveFilters,
+    loadSearchInput,
+    saveSearchInput,
+    loadPage,
+    savePage,
+    loadBookmarks,
+    saveBookmarks
+} from "./storage.js";
+
 
 // =====================================================
-// ASSET PROCESSING
+// DOM ELEMENTS
+// =====================================================
+
+const searchInput = document.querySelector("#search-input");
+const statusFilter = document.querySelector("#status-filter");
+
+const totalOrders = document.querySelector("#total-orders");
+const activeOrders = document.querySelector("#active-orders");
+const deliveredOrders = document.querySelector("#delivered-orders");
+const averageTime = document.querySelector("#average-time");
+
+const recordCount = document.querySelector("#record-count");
+const timing = document.querySelector("#timing");
+const footerTiming = document.querySelector("#footer-timing");
+
+const orderList = document.querySelector("#order-list");
+const emptyMessage = document.querySelector("#empty-message");
+const errorMessage = document.querySelector("#error-message");
+
+const previousButton = document.querySelector("#previous-button");
+const nextButton = document.querySelector("#next-button");
+const pageInfo = document.querySelector("#page-info");
+
+
+// =====================================================
+// FAVICON
 // =====================================================
 
 const favicon =
@@ -30,54 +66,43 @@ if (!favicon.parentElement) {
 // STATE
 // =====================================================
 
-const state = {
-    records: [],
-    filteredRecords: [],
-    currentPage: 1,
-    search: "",
-    status: CONFIG.DEFAULT_STATUS,
-    toastTimer: null
-};
+let allRecords = [];
+
+let filteredRecords = [];
+
+let currentPage = loadPage();
+
+let bookmarks = loadBookmarks();
+
+const savedFilters = loadFilters();
 
 
 // =====================================================
-// DOM ELEMENTS
+// SAFE HELPERS
 // =====================================================
 
-const elements = {
-    searchInput: document.querySelector("#search-input"),
-    statusFilter: document.querySelector("#status-filter"),
-    orderList: document.querySelector("#order-list"),
-
-    totalOrders: document.querySelector("#total-orders"),
-    activeOrders: document.querySelector("#active-orders"),
-    deliveredOrders: document.querySelector("#delivered-orders"),
-    averageTime: document.querySelector("#average-time"),
-
-    recordCount: document.querySelector("#record-count"),
-    timing: document.querySelector("#timing"),
-    footerTiming: document.querySelector("#footer-timing"),
-
-    previousButton: document.querySelector("#previous-button"),
-    nextButton: document.querySelector("#next-button"),
-    pageInfo: document.querySelector("#page-info"),
-
-    emptyMessage: document.querySelector("#empty-message"),
-    errorMessage: document.querySelector("#error-message")
-};
-
-
-// =====================================================
-// SECURITY
-// =====================================================
-
-function escapeHTML(value) {
+function escapeHtml(value) {
     return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+function clampPage(page, totalPages) {
+    const safeTotalPages = Math.max(1, totalPages);
+    const safePage = Number(page);
+
+    if (!Number.isInteger(safePage)) {
+        return 1;
+    }
+
+    return Math.min(
+        Math.max(safePage, 1),
+        safeTotalPages
+    );
 }
 
 
@@ -85,73 +110,162 @@ function escapeHTML(value) {
 // TOAST
 // =====================================================
 
-function showToast(title, message) {
-    const existingToast =
-        document.querySelector(".toast");
+function showToast(message) {
+    let container =
+        document.querySelector(".toast-container");
 
-    if (existingToast) {
-        existingToast.remove();
+    if (!container) {
+        container = document.createElement("div");
+        container.className = "toast-container";
+
+        document.body.appendChild(container);
     }
 
-    const toast =
-        document.createElement("div");
+    const toast = document.createElement("div");
 
     toast.className = "toast";
+    toast.setAttribute("role", "status");
+    toast.textContent = message;
 
-    toast.setAttribute(
-        "role",
-        "status"
-    );
+    container.appendChild(toast);
 
-    toast.setAttribute(
-        "aria-live",
-        "polite"
-    );
+    window.setTimeout(() => {
+        toast.classList.add("toast-hide");
 
-    toast.innerHTML = `
-        <span class="toast-icon">
-            ✓
-        </span>
-
-        <div class="toast-content">
-
-            <div class="toast-title">
-                ${escapeHTML(title)}
-            </div>
-
-            <div class="toast-message">
-                ${escapeHTML(message)}
-            </div>
-
-        </div>
-    `;
-
-    document.body.appendChild(toast);
-
-    clearTimeout(
-        state.toastTimer
-    );
-
-    state.toastTimer =
-        setTimeout(() => {
-
-            toast.classList.add(
-                "toast-hide"
-            );
-
-            setTimeout(() => {
-                toast.remove();
-            }, 300);
-
-        }, CONFIG.TOAST_DURATION_MS);
+        window.setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }, CONFIG.TOAST_DURATION_MS);
 }
 
 
 // =====================================================
-// DASHBOARD
+// LOADING STATE
 // =====================================================
 
-function updateDashboard(records) {
+function showLoading() {
+    orderList.innerHTML = `
+        <div class="loading-container">
+            <div
+                class="loading-spinner"
+                aria-hidden="true"
+            ></div>
+
+            <p class="loading-text">
+                Loading ${CONFIG.RECORD_COUNT.toLocaleString()} records...
+            </p>
+        </div>
+    `;
+
+    emptyMessage.hidden = true;
+    errorMessage.hidden = true;
+}
+
+
+// =====================================================
+// ERROR STATE
+// =====================================================
+
+function showError() {
+    orderList.innerHTML = "";
+
+    errorMessage.textContent =
+        "Unable to load delivery data. Please try again.";
+
+    errorMessage.hidden = false;
+    emptyMessage.hidden = true;
+}
+
+
+// =====================================================
+// RECORD HELPERS
+// =====================================================
+
+function getOrderStatus(index) {
+    return CONFIG.STATUSES[
+        index % CONFIG.STATUSES.length
+    ];
+}
+
+
+function getDeliveryTime(index) {
+    return 15 + (index % 46);
+}
+
+
+function createOrderRecord(character, index) {
+    const status = getOrderStatus(index);
+
+    return {
+        id: `FD-${String(index + 1).padStart(6, "0")}`,
+
+        customer:
+            character?.name ||
+            `Customer ${index + 1}`,
+
+        food:
+            character?.species ||
+            "Food Order",
+
+        image:
+            character?.image ||
+            "",
+
+        status,
+
+        deliveryTime:
+            getDeliveryTime(index),
+
+        species:
+            character?.species ||
+            "Unknown"
+    };
+}
+
+
+// =====================================================
+// DATASET
+// =====================================================
+
+function buildDeliveryDataset(apiRecords) {
+    const dataset = createStressDataset(
+        apiRecords,
+        CONFIG.RECORD_COUNT
+    );
+
+    return dataset.map((character, index) =>
+        createOrderRecord(character, index)
+    );
+}
+
+
+// =====================================================
+// FILTERING
+// =====================================================
+
+function getFilteredRecords() {
+    const searchValue =
+        getSafeSearchValue(
+            searchInput?.value || ""
+        ).toLowerCase();
+
+    const statusValue =
+        statusFilter?.value ||
+        CONFIG.DEFAULT_STATUS;
+
+    return filterRecords(
+        allRecords,
+        searchValue,
+        statusValue
+    );
+}
+
+
+// =====================================================
+// STATISTICS
+// =====================================================
+
+function updateStatistics(records) {
     const total = records.length;
 
     const active = records.filter(
@@ -166,30 +280,55 @@ function updateDashboard(records) {
     ).length;
 
     const average =
-        total === 0
-            ? 0
-            : Math.round(
-                  records.reduce(
-                      (sum, record) =>
-                          sum + record.deliveryTime,
-                      0
-                  ) / total
-              );
+        total > 0
+            ? Math.round(
+                records.reduce(
+                    (sum, record) =>
+                        sum + Number(record.deliveryTime || 0),
+                    0
+                ) / total
+            )
+            : 0;
 
-    elements.totalOrders.textContent =
+    totalOrders.textContent =
         total.toLocaleString();
 
-    elements.activeOrders.textContent =
+    activeOrders.textContent =
         active.toLocaleString();
 
-    elements.deliveredOrders.textContent =
+    deliveredOrders.textContent =
         delivered.toLocaleString();
 
-    elements.averageTime.textContent =
+    averageTime.textContent =
         `${average} min`;
+}
 
-    elements.recordCount.textContent =
-        `${records.length.toLocaleString()} records`;
+
+// =====================================================
+// BOOKMARK
+// =====================================================
+
+function isBookmarked(id) {
+    return bookmarks.has(String(id));
+}
+
+
+function toggleBookmark(id) {
+    const key = String(id);
+
+    if (bookmarks.has(key)) {
+        bookmarks.delete(key);
+
+        showToast("Bookmark removed");
+    } else {
+        bookmarks.add(key);
+
+        showToast("Order bookmarked");
+    }
+
+    saveBookmarks(bookmarks);
+
+    renderCurrentPage();
 }
 
 
@@ -198,6 +337,14 @@ function updateDashboard(records) {
 // =====================================================
 
 function createOrderCard(record) {
+    const bookmarked =
+        isBookmarked(record.id);
+
+    const statusClass =
+        record.status
+            .toLowerCase()
+            .replace(/\s+/g, "-");
+
     return `
         <article class="order-card">
 
@@ -205,50 +352,70 @@ function createOrderCard(record) {
 
                 <img
                     class="order-image"
-                    src="${escapeHTML(record.image)}"
-                    alt="${escapeHTML(record.customer)}"
-                    onerror="this.style.display='none'"
+                    src="${escapeHtml(record.image)}"
+                    alt="${escapeHtml(record.food)}"
+                    loading="lazy"
                 >
 
             </div>
 
-            <div class="order-main">
+            <div class="order-content">
 
-                <span class="order-id">
-                    #${escapeHTML(record.id)}
-                </span>
+                <div class="order-header">
 
-                <h3>
-                    ${escapeHTML(record.food)}
-                </h3>
+                    <div>
 
-                <p>
-                    ${escapeHTML(record.customer)}
+                        <p class="order-id">
+                            ${escapeHtml(record.id)}
+                        </p>
+
+                        <h3>
+                            ${escapeHtml(record.customer)}
+                        </h3>
+
+                    </div>
+
+                    <button
+                        class="bookmark-button ${
+                            bookmarked
+                                ? "bookmarked"
+                                : ""
+                        }"
+                        type="button"
+                        data-bookmark-id="${escapeHtml(record.id)}"
+                        aria-label="${
+                            bookmarked
+                                ? "Remove bookmark"
+                                : "Bookmark order"
+                        }"
+                        aria-pressed="${bookmarked}"
+                    >
+                        ${bookmarked ? "★" : "☆"}
+                    </button>
+
+                </div>
+
+                <p class="order-food">
+                    ${escapeHtml(record.food)}
                 </p>
 
-                <small>
-                    ${escapeHTML(record.species)}
-                </small>
+                <div class="order-meta">
 
-            </div>
+                    <span
+                        class="status-badge status-${escapeHtml(
+                            statusClass
+                        )}"
+                    >
+                        ${escapeHtml(record.status)}
+                    </span>
 
-            <div class="order-details">
+                    <span>
+                        ${escapeHtml(
+                            record.deliveryTime
+                        )} min
+                    </span>
 
-                <span class="status">
-                    ${escapeHTML(record.status)}
-                </span>
-
-                <strong>
-                    ₹${escapeHTML(
-                        record.amount.toFixed(2)
-                    )}
-                </strong>
-
-                <span>
-                    ${escapeHTML(
-                        record.deliveryTime
-                    )} min
-                </span>
+                </div>
 
             </div>
 
@@ -261,186 +428,283 @@ function createOrderCard(record) {
 // PAGINATION
 // =====================================================
 
-function getPageRecords(records) {
-    const start =
-        (state.currentPage - 1) *
-        CONFIG.PAGE_SIZE;
-
-    const end =
-        start + CONFIG.PAGE_SIZE;
-
-    return records.slice(
-        start,
-        end
+function getTotalPages() {
+    return Math.max(
+        1,
+        Math.ceil(
+            filteredRecords.length /
+            CONFIG.PAGE_SIZE
+        )
     );
 }
 
 
-function updatePagination(totalRecords) {
-    const totalPages =
-        Math.max(
-            1,
-            Math.ceil(
-                totalRecords /
-                CONFIG.PAGE_SIZE
-            )
-        );
+function renderCurrentPage() {
+    const totalPages = getTotalPages();
 
-    if (
-        state.currentPage >
+    currentPage = clampPage(
+        currentPage,
         totalPages
-    ) {
-        state.currentPage =
-            totalPages;
-    }
+    );
 
-    elements.pageInfo.textContent =
-        `Page ${state.currentPage} of ${totalPages}`;
+    savePage(currentPage);
 
-    elements.previousButton.disabled =
-        state.currentPage === 1;
+    const start =
+        (currentPage - 1) *
+        CONFIG.PAGE_SIZE;
 
-    elements.nextButton.disabled =
-        state.currentPage === totalPages;
-}
+    const end =
+        start +
+        CONFIG.PAGE_SIZE;
 
-
-// =====================================================
-// RENDER
-// =====================================================
-
-function renderOrders() {
     const pageRecords =
-        getPageRecords(
-            state.filteredRecords
-        );
+        filteredRecords.slice(start, end);
 
-    elements.orderList.innerHTML =
+    orderList.innerHTML =
         pageRecords
             .map(createOrderCard)
             .join("");
 
-    const hasResults =
-        state.filteredRecords.length > 0;
+    emptyMessage.hidden =
+        filteredRecords.length !== 0;
 
-    elements.emptyMessage.hidden =
-        hasResults;
+    previousButton.disabled =
+        currentPage <= 1;
 
-    elements.orderList.hidden =
-        !hasResults;
+    nextButton.disabled =
+        currentPage >= totalPages;
 
-    updatePagination(
-        state.filteredRecords.length
-    );
+    pageInfo.textContent =
+        `Page ${currentPage} of ${totalPages}`;
+
+    attachBookmarkEvents();
 }
 
 
 // =====================================================
-// FILTER
+// BOOKMARK EVENTS
 // =====================================================
 
-function applyFilters(
-    showNotification = true
-) {
-    const startTime =
-        performance.now();
-
-    state.search =
-        getSafeSearchValue(
-            elements.searchInput.value
+function attachBookmarkEvents() {
+    const buttons =
+        document.querySelectorAll(
+            "[data-bookmark-id]"
         );
 
-    state.status =
-        elements.statusFilter.value;
-
-    state.currentPage = 1;
-
-    state.filteredRecords =
-        filterRecords(
-            state.records,
-            state.search,
-            state.status
+    buttons.forEach((button) => {
+        button.addEventListener(
+            "click",
+            () => {
+                toggleBookmark(
+                    button.dataset.bookmarkId
+                );
+            }
         );
+    });
+}
 
-    updateDashboard(
-        state.filteredRecords
-    );
 
-    renderOrders();
+// =====================================================
+// FILTER UPDATE
+// =====================================================
+
+function applyFilters() {
+    const start = performance.now();
+
+    filteredRecords =
+        getFilteredRecords();
+
+    currentPage = 1;
+
+    savePage(currentPage);
+
+    saveFilters({
+        status:
+            statusFilter?.value ||
+            CONFIG.DEFAULT_STATUS
+    });
+
+    renderCurrentPage();
 
     const duration =
-        (
-            performance.now() -
-            startTime
-        ).toFixed(2);
+        performance.now() - start;
 
-    elements.timing.textContent =
-        `Filter + render: ${duration} ms`;
+    timing.textContent =
+        `Filter/render: ${duration.toFixed(2)} ms`;
+}
 
-    elements.footerTiming.textContent =
-        `${CONFIG.RECORD_COUNT.toLocaleString()} records • Last update: ${duration} ms`;
 
-    if (showNotification) {
-        showToast(
-            "Filters updated",
-            `${state.filteredRecords.length.toLocaleString()} orders found`
-        );
+// =====================================================
+// SEARCH INPUT
+// =====================================================
+
+searchInput?.addEventListener(
+    "input",
+    () => {
+        const safeValue =
+            getSafeSearchValue(
+                searchInput.value
+            );
+
+        if (searchInput.value !== safeValue) {
+            searchInput.value = safeValue;
+        }
+
+        saveSearchInput(safeValue);
+
+        applyFilters();
+    }
+);
+
+
+// =====================================================
+// STATUS FILTER
+// =====================================================
+
+statusFilter?.addEventListener(
+    "change",
+    () => {
+        saveFilters({
+            status:
+                statusFilter.value
+        });
+
+        applyFilters();
+    }
+);
+
+
+// =====================================================
+// PAGINATION EVENTS
+// =====================================================
+
+previousButton?.addEventListener(
+    "click",
+    () => {
+        if (currentPage > 1) {
+            currentPage -= 1;
+
+            savePage(currentPage);
+
+            renderCurrentPage();
+        }
+    }
+);
+
+
+nextButton?.addEventListener(
+    "click",
+    () => {
+        const totalPages =
+            getTotalPages();
+
+        if (currentPage < totalPages) {
+            currentPage += 1;
+
+            savePage(currentPage);
+
+            renderCurrentPage();
+        }
+    }
+);
+
+
+// =====================================================
+// RESTORE PERSISTED STATE
+// =====================================================
+
+function restoreState() {
+    const savedSearch =
+        loadSearchInput();
+
+    const savedStatus =
+        savedFilters.status;
+
+    if (searchInput) {
+        searchInput.value =
+            savedSearch;
+    }
+
+    if (statusFilter) {
+        const validStatus =
+            CONFIG.STATUSES.includes(
+                savedStatus
+            ) ||
+            savedStatus ===
+                CONFIG.DEFAULT_STATUS;
+
+        statusFilter.value =
+            validStatus
+                ? savedStatus
+                : CONFIG.DEFAULT_STATUS;
     }
 }
 
 
 // =====================================================
-// LOADING
+// LOAD DATA
 // =====================================================
 
-function showLoading() {
-    elements.orderList.innerHTML = `
-        <div class="loading-state">
+async function loadData() {
+    const startTime =
+        performance.now();
 
-            <h3>
-                Loading delivery data...
-            </h3>
+    showLoading();
 
-            <p>
-                Fetching data from Rick and Morty API
-            </p>
+    try {
+        const apiRecords =
+            await fetchAllCharacters();
 
-        </div>
-    `;
+        allRecords =
+            buildDeliveryDataset(
+                apiRecords
+            );
 
-    elements.orderList.hidden = false;
+        filteredRecords =
+            getFilteredRecords();
 
-    elements.emptyMessage.hidden =
-        true;
+        currentPage =
+            clampPage(
+                currentPage,
+                getTotalPages()
+            );
 
-    elements.errorMessage.hidden =
-        true;
-}
+        updateStatistics(
+            allRecords
+        );
 
+        recordCount.textContent =
+            `${allRecords.length.toLocaleString()} records`;
 
-// =====================================================
-// ERROR
-// =====================================================
+        const totalTime =
+            performance.now() -
+            startTime;
 
-function showError(error) {
-    console.error(error);
+        timing.textContent =
+            `Loaded ${
+                allRecords.length.toLocaleString()
+            } records in ${
+                totalTime.toFixed(2)
+            } ms`;
 
-    elements.errorMessage.hidden =
-        false;
+        footerTiming.textContent =
+            `${allRecords.length.toLocaleString()} records • ${
+                totalTime.toFixed(2)
+            } ms`;
 
-    elements.errorMessage.textContent =
-        "Unable to load delivery data from the API. Please try again.";
+        renderCurrentPage();
 
-    elements.orderList.hidden =
-        true;
+        showToast(
+            "Delivery data loaded successfully"
+        );
+    } catch (error) {
+        console.error(
+            "Failed to load delivery data:",
+            error
+        );
 
-    elements.emptyMessage.hidden =
-        true;
-
-    showToast(
-        "Loading failed",
-        "Unable to fetch delivery data"
-    );
+        showError();
+    }
 }
 
 
@@ -448,145 +712,6 @@ function showError(error) {
 // INITIALIZE
 // =====================================================
 
-async function initializeApp() {
+restoreState();
 
-    try {
-
-        showLoading();
-
-        const startTime =
-            performance.now();
-
-        elements.timing.textContent =
-            "Fetching API data...";
-
-        const characters =
-            await fetchAllCharacters();
-
-        const apiDuration =
-            (
-                performance.now() -
-                startTime
-            ).toFixed(2);
-
-        elements.timing.textContent =
-            `API fetch: ${apiDuration} ms`;
-
-        const processingStart =
-            performance.now();
-
-        state.records =
-            createStressDataset(
-                characters,
-                CONFIG.RECORD_COUNT
-            );
-
-        state.filteredRecords =
-            [...state.records];
-
-        updateDashboard(
-            state.filteredRecords
-        );
-
-        renderOrders();
-
-        const totalDuration =
-            (
-                performance.now() -
-                startTime
-            ).toFixed(2);
-
-        const processingDuration =
-            (
-                performance.now() -
-                processingStart
-            ).toFixed(2);
-
-        elements.timing.textContent =
-            `${CONFIG.RECORD_COUNT.toLocaleString()} records • API: ${apiDuration} ms • Processing: ${processingDuration} ms • Total: ${totalDuration} ms`;
-
-        elements.footerTiming.textContent =
-            `${CONFIG.RECORD_COUNT.toLocaleString()} records • Loaded in ${totalDuration} ms`;
-
-        showToast(
-            "Delivery data loaded",
-            `${CONFIG.RECORD_COUNT.toLocaleString()} records loaded in ${totalDuration} ms`
-        );
-
-    } catch (error) {
-
-        showError(error);
-
-    }
-}
-
-
-// =====================================================
-// EVENTS
-// =====================================================
-
-elements.searchInput.addEventListener(
-    "input",
-    () => applyFilters(false)
-);
-
-elements.statusFilter.addEventListener(
-    "change",
-    () => applyFilters(true)
-);
-
-
-elements.previousButton.addEventListener(
-    "click",
-    () => {
-
-        if (
-            state.currentPage > 1
-        ) {
-
-            state.currentPage--;
-
-            renderOrders();
-
-            showToast(
-                "Page changed",
-                `Page ${state.currentPage}`
-            );
-        }
-    }
-);
-
-
-elements.nextButton.addEventListener(
-    "click",
-    () => {
-
-        const totalPages =
-            Math.ceil(
-                state.filteredRecords.length /
-                CONFIG.PAGE_SIZE
-            );
-
-        if (
-            state.currentPage <
-            totalPages
-        ) {
-
-            state.currentPage++;
-
-            renderOrders();
-
-            showToast(
-                "Page changed",
-                `Page ${state.currentPage}`
-            );
-        }
-    }
-);
-
-
-// =====================================================
-// START
-// =====================================================
-
-initializeApp();
+loadData();

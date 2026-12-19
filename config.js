@@ -5,7 +5,7 @@ export const CONFIG = {
     RECORD_COUNT:
         Number.isFinite(envRecordCount) && envRecordCount > 0
             ? envRecordCount
-            : 35000,
+            : 40000,
 
     PAGE_SIZE: 20,
 
@@ -33,5 +33,12 @@ export const CONFIG = {
 
     DEFAULT_STATUS: "All",
 
-    TIMING_LABEL: "35,000 records"
+    STORAGE_KEYS: {
+        FILTERS: "food_tracker_filters_v1",
+        BOOKMARKS: "food_tracker_bookmarks_v1",
+        SEARCH_INPUT: "food_tracker_search_v1",
+        PAGE: "food_tracker_page_v1"
+    },
+
+    TIMING_LABEL: "40,000 records"
 };

@@ -1,32 +1,32 @@
 # Food Delivery Tracker
 
-## Day 19 — Task 2
-### Mobile Breakpoint Layouts
+## Day 20 — Task 1
+### State Persistence — Local Storage
 
-Food Delivery Tracker is a Vanilla JavaScript dashboard that consumes the public Rick and Morty API and processes exactly 35,000 delivery records.
+Food Delivery Tracker is a Vanilla JavaScript dashboard that consumes the public Rick and Morty API and processes exactly 40,000 delivery records.
 
-Day 19 Task 2 adds mobile-first CSS layouts, responsive breakpoints, touch-friendly interaction adaptations, responsive controls, and mobile accessibility improvements.
+Day 20 Task 1 adds persistent application state using `localStorage` and `sessionStorage` APIs for filters, bookmarks, search input, and pagination.
 
 ## Features
 
 - Asynchronous Rick and Morty API fetching
 - Multiple API page requests
-- Exactly 35,000 records
+- Exactly 40,000 records
 - Real-time search filtering
 - Delivery status filtering
 - Pagination
+- Persistent search input
+- Persistent status filter
+- Persistent bookmarks
+- Persistent pagination state
+- Local Storage integration
+- Session Storage integration
 - Delivery statistics dashboard
-- Mobile-first CSS architecture
-- Responsive breakpoint layouts
-- Touch-friendly controls
-- Touch-device interaction adaptations
+- Mobile-first responsive layouts
+- Touch-friendly interactions
 - Desktop hover interactions
 - Loading transitions
 - Toast notifications
-- Card micro-interactions
-- Responsive order cards
-- Responsive pagination
-- Responsive toast notifications
 - Reduced-motion accessibility support
 - API timeout protection
 - Error and empty-state handling
@@ -48,156 +48,136 @@ Day 19 Task 2 adds mobile-first CSS layouts, responsive breakpoints, touch-frien
 - Vite
 - Vitest
 - Rick and Morty API
+- Web Storage API
 - Git & GitHub
 - GitHub Actions
 
-## Day 19 Task 2 — Mobile Breakpoint Layouts
+## Day 20 Task 1 — State Persistence
 
-The dashboard follows a mobile-first responsive design strategy.
+The application now preserves important user state between page loads.
 
-The base CSS layout is designed for small screens first and progressively expands through breakpoint-specific layouts.
+### Local Storage
 
-### Mobile-First Strategy
+The following data is stored using `localStorage`:
 
-The default layout targets mobile devices.
+- Delivery status filter
+- Bookmarked orders
 
-The application uses:
+Local Storage allows these values to remain available after browser refreshes and future sessions.
 
-- Single-column statistics
-- Single-column order cards
-- Stacked search and filter controls
-- Full-width touch-friendly buttons
-- Responsive data information
-- Full-width mobile toast notifications
-- Touch-friendly spacing
-- Minimum 44px-style interactive controls
+### Session Storage
 
-Larger screen layouts are added through CSS media queries.
+The following data is stored using `sessionStorage`:
 
-## Responsive Breakpoints
+- Search input
+- Current pagination page
 
-The project uses the following breakpoints:
+Session Storage keeps these values during the current browser session.
 
-### 480px
+## Storage Keys
 
-- Two-column statistics
-- Improved pagination layout
-- Compact toast width
+Storage keys are defined outside the application logic in `config.js`.
 
-### 640px
+```text
+food_tracker_filters_v1
+food_tracker_bookmarks_v1
+food_tracker_search_v1
+food_tracker_page_v1
+Storage Safety
+Storage operations are wrapped in safe helper functions.
 
-- Two-column order cards
-- Two-column search/filter controls
-- Larger header layout
+The application handles:
+- Missing storage values
+- Invalid JSON
+- Invalid page numbers
+- Invalid bookmark data
+- Storage access failures
+- Duplicate bookmarks
+- Invalid search input
+Invalid or corrupted storage values automatically fall back to safe defaults.
+Search Persistence
+Search input is validated before storage.
 
-### 768px
+The maximum search length is:
+50 characters
 
-- Four-column statistics
-- Improved desktop spacing
-- Horizontal dataset information layout
+The stored search value is restored when the application starts.
+Filter Persistence
+The selected delivery status is stored in Local Storage.
 
-### 1024px
+When the application starts, the saved filter is restored automatically.
 
-- Three-column order card grid
-- Expanded desktop content spacing
-- Larger dashboard presentation
+Supported statuses:
+All
+Preparing
+Out for Delivery
+Delivered
+Cancelled
 
-## Touch Interaction Adaptation
+Bookmark Persistence
+Users can bookmark delivery orders using the bookmark button.
 
-Desktop hover effects are enabled only when the device supports hover:
+Bookmarks are stored using Local Storage.
 
-```css
-@media (hover: hover) and (pointer: fine)
-Desktop users receive:
-- Card elevation
-- Image zoom
-- Status badge movement
-- Pagination hover effects
-- Statistics card hover effects
-Touch devices use:
-@media (hover: none), (pointer: coarse)
+Example:
+FD-000001
+FD-000002
+FD-000003
 
-Touch adaptations include:
-- No dependency on hover
-- Tap-scale feedback
-- Touch-friendly buttons
-- No unwanted image zoom
-- Stable focused form controls
-This prevents desktop-only hover behavior from causing usability problems on phones and tablets.
-Responsive Order Cards
-Order cards automatically change their layout based on screen width.
+Bookmarks remain available after refreshing the application.
 
-Mobile:
-1 column
+Duplicate bookmark values are removed automatically.
+Pagination Persistence
+The current page is stored using Session Storage.
 
-Tablet:
-2 columns
+When the application is refreshed during the same browser session, the previous page is restored when it is still valid.
 
-Desktop:
-3 columns
+Invalid page values safely fall back to page 1.
+40,000 Records
+The application now handles exactly:
+40,000 records
 
-Only visible paginated records are rendered to reduce unnecessary DOM work.
-Responsive Controls
-The search and status controls are stacked on small screens.
+The public API dataset is normalized and expanded to the required stress-test size.
 
-On larger screens they become a multi-column layout.
+Performance timing is displayed in the dashboard.
 
-This keeps the controls easy to use with touch input while making better use of desktop screen space.
-Responsive Pagination
-Pagination uses full-width buttons on small screens.
-
-At larger breakpoints:
-- Previous button aligns left
-- Page information remains centered
-- Next button aligns right
-Buttons maintain large touch targets and clear focus states.
-Responsive Toast
-Toast notifications are full-width within safe mobile margins.
-
-At larger screen sizes, the toast becomes a compact fixed-width notification positioned at the bottom-right.
-Accessibility
-- Semantic HTML structure
-- ARIA labels and live regions
-- Keyboard-friendly controls
-- Visible focus states
-- Touch-friendly interactive controls
-- Reduced-motion support using prefers-reduced-motion
-- Accessible loading and error states
-Users who prefer reduced motion will have animations and transitions minimized.
-Configuration
-Application settings remain outside the main application logic in config.js.
-
-Important settings include:
-- RECORD_COUNT
-- PAGE_SIZE
-- MAX_SEARCH_LENGTH
-- API_TIMEOUT_MS
-- TOAST_DURATION_MS
-- APP_ENV
-- API_BASE_URL
-Environment-specific settings are stored in:
-.env.development
-.env.production
-
-Performance
-The application handles exactly 35,000 records.
-
-The dashboard measures:
+The application measures:
 - API fetch time
 - Dataset processing time
 - Total loading time
-- Filter and render time
-Performance timing is displayed directly in the application.
+- Filter/render time
+Responsive Design
+The application maintains the Day 19 mobile-first responsive layout.
 
-The Day 19 stress-test target is exactly 35,000 records.
+Responsive breakpoints include:
+- 480px
+- 640px
+- 768px
+- 1024px
+The interface supports:
+- Mobile phones
+- Tablets
+- Desktop screens
+Touch devices use active interaction feedback instead of relying on hover.
+Accessibility
+- Semantic HTML
+- ARIA labels
+- ARIA live regions
+- Keyboard-friendly controls
+- Visible focus states
+- Touch-friendly controls
+- Reduced-motion support
+- Accessible loading states
+- Accessible error states
 Security
 - Search input is limited to 50 characters.
 - API values are escaped before HTML rendering.
 - API requests use timeout protection.
 - Invalid API responses are handled safely.
 - External API data is treated as untrusted input.
-- No API secrets are stored in frontend source code.
-- Frontend environment variables contain only non-sensitive configuration.
+- No sensitive API keys are stored in frontend code.
+- Environment variables contain only non-sensitive configuration.
+- Storage data is validated before use.
 Error Handling
 The application handles:
 - API request failures
@@ -205,21 +185,24 @@ The application handles:
 - Invalid API responses
 - Empty datasets
 - Empty search results
-- Invalid dataset input
+- Invalid storage data
+- Invalid page values
+- Invalid bookmark values
+- Storage access failures
 - Invalid environment values
-Safe fallback values are used for invalid environment configuration.
+Safe fallback values are used whenever persisted state is invalid.
 Testing
-Run the test suite:
+Run all tests:
 npm test
 
 Run production build and tests:
 npm run check
 
-The test suite covers:
+The test suite includes:
 - API data normalization
 - API page fetching
 - API error handling
-- 35,000-record generation
+- 40,000-record dataset generation
 - Unique record IDs
 - Required record fields
 - Search filtering
@@ -228,7 +211,17 @@ The test suite covers:
 - Unknown search
 - Input length validation
 - Empty dataset handling
-- Large dataset filtering performance
+- Large dataset filtering
+- Filter persistence
+- Search persistence
+- Pagination persistence
+- Bookmark persistence
+- Duplicate bookmark handling
+- Invalid storage values
+Test Result
+Current verification:
+20 tests passed
+
 Production Run
 Install dependencies:
 npm install
@@ -243,33 +236,38 @@ Run complete verification:
 npm run check
 
 CI
-GitHub Actions runs the production build and test suite on pushes and pull requests to the main branch.
+GitHub Actions runs the production build and automated tests on pushes and pull requests to the main branch.
 
-The CI command is:
+The CI verification command is:
 npm run check
 
 Design Notes
-The application follows a mobile-first approach instead of creating a desktop layout and shrinking it for mobile.
+State persistence is separated from the main application logic using a dedicated:
+src/storage.js
 
-The smallest screen layout is the foundation.
+module.
 
-Additional layout capabilities are introduced using CSS media queries.
+This keeps storage operations reusable and easier to test.
 
-Hover interactions are separated from touch interactions using pointer and hover capability media queries.
+The application uses:
+localStorage
 
-This prevents mobile devices from relying on hover states that do not exist on touch screens.
+for persistent user preferences such as filters and bookmarks.
+
+It uses:
+sessionStorage
+
+for temporary session state such as search input and pagination.
 Trade-offs
-Mobile-First CSS
-Mobile-first CSS improves small-screen usability and provides a simpler responsive foundation, but requires additional breakpoint rules for larger layouts.
-Hover Adaptation
-Desktop hover effects improve visual feedback, but they are not appropriate for touch devices. Pointer capability detection is therefore used to separate hover and touch behavior.
-Touch Feedback
-Small scale changes on active touch interactions provide feedback without requiring hover.
-35,000 Records
-The public API dataset is smaller than the required stress-test size, so normalized API records are repeated to create exactly 35,000 records.
+Local Storage
+Local Storage keeps user preferences after browser restarts, but it should not be used for sensitive information.
+Session Storage
+Session Storage is appropriate for temporary interface state, but the data is not expected to persist after the browser session ends.
+Storage Validation
+Validation adds a small amount of code but prevents corrupted storage values from breaking the application.
+40,000 Records
+The public API dataset is smaller than the required stress-test size, so normalized API records are repeated to create exactly 40,000 records.
 Pagination
-Only a limited number of records are rendered at once to reduce DOM work and improve responsiveness.
-Responsive Toast
-Mobile notifications use a wider layout for readability, while desktop notifications use a compact fixed-width presentation.
+Only a limited number of records are rendered at once to reduce DOM work and maintain responsive performance.
 Project Goal
-Day 19 Task 2 demonstrates how mobile-first CSS breakpoint layouts and touch-friendly interaction adaptations can make a production-style Vanilla JavaScript application responsive across phones, tablets, and desktop devices while maintaining performance, accessibility, security, testing, and responsive design.
+Day 20 Task 1 demonstrates how browser storage APIs can preserve useful user state in a production-style Vanilla JavaScript application while maintaining performance, accessibility, security, testing, responsive design, and reliable error handling.
